@@ -4,7 +4,7 @@
 ========================= */
 
 // First and last month that has a data file. Update `to` when you add new months.
-const PRAYER_DATA_RANGE = { from: "2026-01", to: "2026-12" };
+const PRAYER_DATA_RANGE = { from: "2026-01", to: "2027-12" };
 
 const _monthCache = new Map();
 
