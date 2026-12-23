@@ -126,32 +126,38 @@
     <div class="section-head">
       <div>
         <h2>Jadual Waktu Solat Bulanan</h2>
-        <p class="section-sub">Pilih bulan untuk melihat jadual penuh.</p>
         <p class="print-only" id="printMonth"></p>
+        <p class="section-sub">Brunei-Muara dan Temburong. Tutong +1 minit, Belait +3 minit.</p>
       </div>
 
       <div class="month-controls">
         <button type="button" class="icon-btn" id="monthPrev" aria-label="Bulan sebelumnya">‹</button>
         <select id="monthSelect" class="select" aria-label="Pilih bulan"></select>
         <button type="button" class="icon-btn" id="monthNext" aria-label="Bulan seterusnya">›</button>
+        <button type="button" class="btn btn-ghost" id="todayBtn">Hari ini</button>
         <button type="button" class="btn btn-ghost" id="printBtn">Cetak</button>
       </div>
     </div>
 
     <div class="table-wrapper" id="tableWrapper">
       <table id="monthlyTable">
+        <colgroup>
+          <col class="c-day"><col class="c-dow"><col class="c-hijri">
+          <col class="c-imsak"><col><col class="c-syuruk"><col class="c-dhuha">
+          <col><col><col class="c-maghrib"><col>
+        </colgroup>
         <thead>
           <tr>
-            <th>Tarikh</th>
-            <th>Imsak</th>
-            <th>Subuh</th>
-            <th>Syuruk</th>
-            <th>Dhuha</th>
-            <th>Zohor</th>
-            <th>Asar</th>
-            <th>Maghrib</th>
-            <th>Isyak</th>
-            <th>Hijri</th>
+            <th scope="col" class="col-date" colspan="2">Tarikh</th>
+            <th scope="col" class="col-hijri">Hijri</th>
+            <th scope="col" class="minor">Imsak</th>
+            <th scope="col">Subuh</th>
+            <th scope="col" class="minor">Syuruk</th>
+            <th scope="col" class="minor">Dhuha</th>
+            <th scope="col">Zohor</th>
+            <th scope="col">Asar</th>
+            <th scope="col">Maghrib</th>
+            <th scope="col">Isyak</th>
           </tr>
         </thead>
         <tbody></tbody>

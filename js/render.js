@@ -182,55 +182,65 @@ function pickInitialMonth() {
   return now < months[0] ? months[0] : months[months.length - 1];
 }
 
+const WEEKDAYS = ["Ahad", "Isnin", "Selasa", "Rabu", "Khamis", "Jumaat", "Sabtu"];
+const WEEKDAYS_SHORT = ["Ahd", "Isn", "Sel", "Rab", "Kha", "Jum", "Sab"];
+
+// Laid out like the printed KHEU taqwim: date, day and Hijri date first, then the
+// eight times. A heading row marks the start of each Hijri month.
 function renderMonthly(data) {
   const tbody = document.querySelector("#monthlyTable tbody");
   if (!tbody) return;
 
-  const hasHijri = typeof hijriData !== "undefined";
+  let hijriMonth = null;
 
   tbody.innerHTML = Object.entries(data)
     .filter(([key]) => /^\d{4}-\d{2}-\d{2}$/.test(key)) // ignore malformed keys instead of showing broken rows
     .map(([key, d]) => {
       const [y, m, day] = key.split("-").map(Number);
-      const date = new Date(y, m - 1, day);
-      const weekday = date.toLocaleDateString("ms-MY", { weekday: "short" });
-      const hijri = hasHijri && hijriData[key] ? hijriData[key].replace(/\s+\d+H$/, "") : "-";
+      const dow = new Date(y, m - 1, day).getDay();
+      const dayClass = dow === 5 ? "jumaat" : dow === 0 ? "ahad" : "";
 
-      return `
-        <tr data-date="${key}" class="${date.getDay() === 5 ? "jumaat" : ""}">
-          <td class="col-date"><span class="dow">${weekday}</span> <strong>${day}</strong></td>
-          <td>${d.Imsak}</td>
-          <td>${d.Subuh}</td>
-          <td>${d.Syuruk}</td>
-          <td>${d.Dhuha}</td>
-          <td>${d.Zohor}</td>
-          <td>${d.Asar}</td>
-          <td>${d.Maghrib}</td>
-          <td>${d.Isyak}</td>
-          <td class="col-hijri">${hijri}</td>
-        </tr>
-      `;
+      // "22 Rejab 1448H" -> "22" + "Rejab 1448H"
+      const hijri = (typeof hijriData !== "undefined" && hijriData[key]) || "";
+      const [, hijriDay = "-", monthName = ""] = /^(\d+)\s+(.+)$/.exec(hijri) || [];
+
+      let heading = "";
+      if (monthName && monthName !== hijriMonth) {
+        hijriMonth = monthName;
+        heading = `<tr class="hijri-month"><th scope="colgroup" colspan="11">${monthName}</th></tr>`;
+      }
+
+      const times = PRAYER_ORDER
+        .map(name => `<td${SECONDARY_TIMES.includes(name) ? ' class="minor"' : ""}>${d[name] || "-"}</td>`)
+        .join("");
+
+      return `${heading}
+        <tr data-date="${key}" class="${dayClass}">
+          <td class="col-day">${day}</td>
+          <td class="col-dow"><span class="dow-full">${WEEKDAYS[dow]}</span><span class="dow-short">${WEEKDAYS_SHORT[dow]}</span></td>
+          <td class="col-hijri">${hijriDay}</td>
+          ${times}
+        </tr>`;
     })
     .join("");
 }
 
 function showMonthMessage(text) {
   const tbody = document.querySelector("#monthlyTable tbody");
-  if (tbody) tbody.innerHTML = `<tr><td colspan="10" class="table-message">${text}</td></tr>`;
+  if (tbody) tbody.innerHTML = `<tr><td colspan="11" class="table-message">${text}</td></tr>`;
 }
 
-// Highlight today's row and, on the current month, scroll the table to it
 function highlightTodayRow() {
   const row = document.querySelector(`tr[data-date="${formatLocalDateKey()}"]`);
-  if (!row) return;
-  row.classList.add("today");
+  if (row) row.classList.add("today");
+  return row;
+}
 
-  const wrapper = document.getElementById("tableWrapper");
-  const head = document.querySelector("#monthlyTable thead");
-  if (!wrapper || !head) return;
-
-  const offset = row.getBoundingClientRect().top - wrapper.getBoundingClientRect().top + wrapper.scrollTop;
-  wrapper.scrollTop = Math.max(0, offset - head.offsetHeight - 8);
+// "Hari ini" button: open the current month and bring today's row into view
+async function goToToday() {
+  await showMonth(pickInitialMonth());
+  const row = document.querySelector("tr.today");
+  if (row) row.scrollIntoView({ block: "center" });
 }
 
 function updateMonthControls() {
@@ -252,9 +262,6 @@ async function showMonth(ym) {
   selectedMonth = ym;
   updateMonthControls();
 
-  const wrapper = document.getElementById("tableWrapper");
-  if (wrapper) wrapper.scrollTop = 0;
-
   try {
     const data = await loadMonthData(ym);
     if (ym !== selectedMonth) return; // another month was picked while loading
@@ -270,6 +277,7 @@ function initMonthSelector() {
   const prev = document.getElementById("monthPrev");
   const next = document.getElementById("monthNext");
   const print = document.getElementById("printBtn");
+  const today = document.getElementById("todayBtn");
   if (!select) return;
 
   const months = listDataMonths();
@@ -285,6 +293,7 @@ function initMonthSelector() {
     if (i < months.length - 1) showMonth(months[i + 1]);
   });
   if (print) print.addEventListener("click", () => window.print());
+  if (today) today.addEventListener("click", goToToday);
 
   showMonth(pickInitialMonth());
 }

@@ -658,6 +658,10 @@ body.night .hero-content {
   font-size: 24px;
 }
 
+.monthly .section-head > div:first-child {
+  flex: 1 1 320px;
+}
+
 .section-sub {
   margin: 6px 0 0;
   font-size: 14px;
@@ -675,89 +679,189 @@ body.night .hero-content {
   gap: 8px;
 }
 
-/* Table */
-.table-wrapper {
-  position: relative;
-  max-height: 70vh;
-  overflow: auto;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: rgba(255, 255, 255, 0.03);
-}
-
-table {
+/* Monthly table: follows the printed KHEU taqwim.
+   No scroll box around it, so the page scrolls normally and the heading row
+   sticks under the top bar. */
+#monthlyTable {
   width: 100%;
   border-collapse: separate;
   border-spacing: 0;
+  font-size: 15px;
   font-variant-numeric: tabular-nums;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
-th,
-td {
-  padding: 10px 8px;
+#monthlyTable th,
+#monthlyTable td {
+  padding: 9px 6px;
   text-align: center;
   white-space: nowrap;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
 }
 
-thead th {
+#monthlyTable td {
+  font-weight: 600;
+}
+
+#monthlyTable thead th {
   position: sticky;
-  top: 0;
+  top: 62px; /* height of .top-bar */
   z-index: 2;
-  background: #1c1c1c;
-  font-size: 12px;
-  letter-spacing: 0.8px;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-th:first-child,
-td:first-child {
-  position: sticky;
-  left: 0;
-  z-index: 1;
-  background: #171717;
-  text-align: left;
-  padding-left: 14px;
-}
-
-thead th:first-child {
-  z-index: 3;
-  background: #1c1c1c;
-}
-
-.col-date .dow {
-  display: inline-block;
-  min-width: 34px;
-  color: var(--muted);
-  font-size: 13px;
-}
-
-.col-hijri {
-  color: var(--muted);
-  font-size: 13px;
-}
-
-tbody tr:last-child td {
-  border-bottom: 0;
-}
-
-tr.jumaat {
-  background: rgba(232, 199, 122, 0.05);
-}
-
-tr.jumaat td:first-child {
-  background: #1f1e1a;
-}
-
-tr.today {
-  background: var(--accent-soft);
+  background: var(--bg);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.45);
+  font-size: 14px;
   font-weight: 700;
 }
 
-tr.today td:first-child {
-  background: #373125;
-  box-shadow: inset 3px 0 0 var(--accent);
+/* Imsak, Syuruk and Dhuha are lighter than the five prayers */
+#monthlyTable .minor {
+  font-weight: 400;
+  color: rgba(244, 243, 238, 0.68);
+}
+
+#monthlyTable thead .col-date {
+  text-align: left;
+  padding-left: 10px;
+}
+
+#monthlyTable .col-day {
+  width: 38px;
+  padding-left: 10px;
+  text-align: right;
+  font-weight: 700;
+}
+
+#monthlyTable .col-dow {
+  text-align: left;
+  padding-left: 10px;
+  font-weight: 400;
+}
+
+#monthlyTable td.col-hijri {
+  font-weight: 400;
+  color: rgba(244, 243, 238, 0.68);
+}
+
+.dow-short {
+  display: none;
+}
+
+/* Start of a Hijri month */
+#monthlyTable .hijri-month th {
+  padding: 16px 10px 6px;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--accent);
+  border-bottom-color: rgba(232, 199, 122, 0.45);
+}
+
+/* Jumaat green, Ahad red, as printed */
+#monthlyTable .jumaat .col-day,
+#monthlyTable .jumaat .col-dow {
+  color: #9cc56f;
+}
+
+#monthlyTable .ahad .col-day,
+#monthlyTable .ahad .col-dow {
+  color: #e58a8f;
+}
+
+#monthlyTable tr.today td {
+  background: var(--accent);
+  border-bottom-color: var(--accent);
+  color: #1a1509;
+}
+
+@media (max-width: 768px) {
+  .monthly .section-inner {
+    margin: 0 -8px;
+  }
+
+  .monthly .section-head {
+    padding: 0 8px;
+  }
+
+  /* Month picker on the first line, the two buttons side by side below it */
+  .month-controls {
+    width: 100%;
+  }
+
+  .month-controls .select {
+    flex: 1 1 calc(100% - 96px);
+    min-width: 0;
+  }
+
+  .month-controls .btn {
+    flex: 1 1 40%;
+  }
+
+  /* Fixed column widths so all eight times fit without sideways scrolling */
+  #monthlyTable {
+    table-layout: fixed;
+    font-size: 12.5px;
+    letter-spacing: -0.02em;
+  }
+
+  #monthlyTable th,
+  #monthlyTable td {
+    padding: 9px 1px;
+  }
+
+  #monthlyTable thead th {
+    font-size: 10px;
+  }
+
+  #monthlyTable .col-day {
+    padding-left: 2px;
+  }
+
+  #monthlyTable col { width: 10.4%; }
+  #monthlyTable .c-day { width: 5.6%; }
+  #monthlyTable .c-dow { width: 7.6%; }
+  #monthlyTable .c-hijri { width: 6%; }
+  #monthlyTable .c-imsak { width: 8.8%; }
+  #monthlyTable .c-syuruk { width: 9.8%; }
+  #monthlyTable .c-dhuha { width: 9%; }
+  #monthlyTable .c-maghrib { width: 11.6%; }
+
+  #monthlyTable .col-dow {
+    padding-left: 4px;
+  }
+
+  #monthlyTable thead .col-date {
+    padding-left: 4px;
+  }
+
+  #monthlyTable .hijri-month th {
+    padding: 14px 4px 5px;
+    font-size: 13px;
+    letter-spacing: 0;
+  }
+
+  .dow-full {
+    display: none;
+  }
+
+  .dow-short {
+    display: inline;
+  }
+}
+
+/* Very small phones */
+@media (max-width: 359px) {
+  #monthlyTable {
+    font-size: 11px;
+  }
+
+  #monthlyTable thead th {
+    font-size: 8.5px;
+  }
+
+  #monthlyTable .col-dow {
+    padding-left: 3px;
+  }
 }
 
 .table-message {
@@ -1150,8 +1254,7 @@ tr.today td:first-child {
   .events,
   .mobile-prayer-bar,
   .site-footer,
-  .month-controls,
-  .section-sub {
+  .month-controls {
     display: none !important;
   }
 
@@ -1171,39 +1274,45 @@ tr.today td:first-child {
     font-size: 13px;
   }
 
-  .table-wrapper {
-    max-height: none;
-    overflow: visible;
-    border: 0;
-    background: #fff;
-  }
-
-  th,
-  td,
-  th:first-child,
-  td:first-child,
-  thead th,
-  tr.today td:first-child,
-  tr.jumaat td:first-child {
-    position: static;
-    background: #fff !important;
+  .section-sub {
     color: #000;
-    border-bottom: 1px solid #999;
-    box-shadow: none;
-    padding: 4px 6px;
     font-size: 12px;
   }
 
-  tr.jumaat td {
-    background: #eee !important;
+  #monthlyTable {
+    font-size: 12px;
   }
 
-  tr.today {
-    font-weight: 400;
-  }
-
-  .col-date .dow,
-  .col-hijri {
+  #monthlyTable th,
+  #monthlyTable td,
+  #monthlyTable thead th,
+  #monthlyTable .minor,
+  #monthlyTable td.col-hijri,
+  #monthlyTable .hijri-month th,
+  #monthlyTable tr.today td {
+    position: static;
+    padding-top: 4px;
+    padding-bottom: 4px;
+    background: #fff;
     color: #000;
+    border-bottom: 1px solid #bbb;
+  }
+
+  #monthlyTable thead th {
+    border-bottom-color: #000;
+  }
+
+  #monthlyTable .hijri-month th {
+    padding-top: 8px;
+  }
+
+  #monthlyTable .jumaat .col-day,
+  #monthlyTable .jumaat .col-dow {
+    color: #3f7a1d;
+  }
+
+  #monthlyTable .ahad .col-day,
+  #monthlyTable .ahad .col-dow {
+    color: #b3262e;
   }
 }
