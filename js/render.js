@@ -185,40 +185,67 @@ function pickInitialMonth() {
 const WEEKDAYS = ["Ahad", "Isnin", "Selasa", "Rabu", "Khamis", "Jumaat", "Sabtu"];
 const WEEKDAYS_SHORT = ["Ahd", "Isn", "Sel", "Rab", "Kha", "Jum", "Sab"];
 
-// Laid out like the printed KHEU taqwim: date, day and Hijri date first, then the
-// eight times. A heading row marks the start of each Hijri month.
+// Short Hijri month names for narrow screens, in the order of HIJRI_MONTHS
+const HIJRI_SHORT = ["Muh", "Saf", "R.Aw", "R.Ak", "J.Aw", "J.Ak", "Rej", "Sya", "Ram", "Syw", "Zkd", "Zhj"];
+
+// "22 Rejab 1448H" -> { day: "22", month: "Rejab", year: "1448H" }
+function splitHijri(key) {
+  const text = (typeof hijriData !== "undefined" && hijriData[key]) || "";
+  const match = /^(\d+)\s+(\S+)\s+(\d+H)$/.exec(text);
+  return match ? { day: match[1], month: match[2], year: match[3] } : null;
+}
+
+// "Bersamaan Ramadan – Syawal 1448H", shown above the table
+function renderHijriRange(keys) {
+  const el = document.getElementById("hijriRange");
+  if (!el) return;
+
+  const months = [];
+  keys.map(splitHijri).filter(Boolean).forEach(h => {
+    if (!months.some(m => m.month === h.month && m.year === h.year)) months.push(h);
+  });
+
+  el.textContent = months.length
+    ? "Bersamaan " + months
+        .map((h, i) => (months[i + 1] && months[i + 1].year === h.year ? h.month : `${h.month} ${h.year}`))
+        .join(" – ")
+    : "";
+}
+
+// Laid out like the printed KHEU taqwim: date, day and Hijri date, then the eight times
 function renderMonthly(data) {
   const tbody = document.querySelector("#monthlyTable tbody");
   if (!tbody) return;
 
-  let hijriMonth = null;
+  // ignore malformed keys instead of showing broken rows
+  const keys = Object.keys(data).filter(key => /^\d{4}-\d{2}-\d{2}$/.test(key));
+  renderHijriRange(keys);
 
-  tbody.innerHTML = Object.entries(data)
-    .filter(([key]) => /^\d{4}-\d{2}-\d{2}$/.test(key)) // ignore malformed keys instead of showing broken rows
-    .map(([key, d]) => {
+  tbody.innerHTML = keys
+    .map((key, i) => {
       const [y, m, day] = key.split("-").map(Number);
       const dow = new Date(y, m - 1, day).getDay();
       const dayClass = dow === 5 ? "jumaat" : dow === 0 ? "ahad" : "";
 
-      // "22 Rejab 1448H" -> "22" + "Rejab 1448H"
-      const hijri = (typeof hijriData !== "undefined" && hijriData[key]) || "";
-      const [, hijriDay = "-", monthName = ""] = /^(\d+)\s+(.+)$/.exec(hijri) || [];
-
-      let heading = "";
-      if (monthName && monthName !== hijriMonth) {
-        hijriMonth = monthName;
-        heading = `<tr class="hijri-month"><th scope="colgroup" colspan="11">${monthName}</th></tr>`;
+      const h = splitHijri(key);
+      let hijri = "-";
+      if (h) {
+        // Narrow screens only name the month on the first row and when it changes
+        const short = i === 0 || h.day === "1"
+          ? `<span class="hijri-short">${HIJRI_SHORT[HIJRI_MONTHS.indexOf(h.month)] || ""}</span>`
+          : "";
+        hijri = `${h.day}<span class="hijri-full"> ${h.month}</span>${short}`;
       }
 
       const times = PRAYER_ORDER
-        .map(name => `<td${SECONDARY_TIMES.includes(name) ? ' class="minor"' : ""}>${d[name] || "-"}</td>`)
+        .map(name => `<td${SECONDARY_TIMES.includes(name) ? ' class="minor"' : ""}>${data[key][name] || "-"}</td>`)
         .join("");
 
-      return `${heading}
+      return `
         <tr data-date="${key}" class="${dayClass}">
           <td class="col-day">${day}</td>
           <td class="col-dow"><span class="dow-full">${WEEKDAYS[dow]}</span><span class="dow-short">${WEEKDAYS_SHORT[dow]}</span></td>
-          <td class="col-hijri">${hijriDay}</td>
+          <td class="col-hijri">${hijri}</td>
           ${times}
         </tr>`;
     })
@@ -227,6 +254,7 @@ function renderMonthly(data) {
 
 function showMonthMessage(text) {
   const tbody = document.querySelector("#monthlyTable tbody");
+  renderHijriRange([]);
   if (tbody) tbody.innerHTML = `<tr><td colspan="11" class="table-message">${text}</td></tr>`;
 }
 

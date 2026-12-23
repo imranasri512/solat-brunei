@@ -679,6 +679,12 @@ body.night .hero-content {
   gap: 8px;
 }
 
+.hijri-range {
+  margin: 0 0 6px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
 /* Monthly table: follows the printed KHEU taqwim.
    No scroll box around it, so the page scrolls normally and the heading row
    sticks under the top bar. */
@@ -743,18 +749,9 @@ body.night .hero-content {
   color: rgba(244, 243, 238, 0.68);
 }
 
-.dow-short {
+.dow-short,
+.hijri-short {
   display: none;
-}
-
-/* Start of a Hijri month */
-#monthlyTable .hijri-month th {
-  padding: 16px 10px 6px;
-  text-align: left;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--accent);
-  border-bottom-color: rgba(232, 199, 122, 0.45);
 }
 
 /* Jumaat green, Ahad red, as printed */
@@ -834,18 +831,23 @@ body.night .hero-content {
     padding-left: 4px;
   }
 
-  #monthlyTable .hijri-month th {
-    padding: 14px 4px 5px;
-    font-size: 13px;
-    letter-spacing: 0;
+  .hijri-range {
+    padding: 0 8px;
   }
 
-  .dow-full {
+  .dow-full,
+  .hijri-full {
     display: none;
   }
 
   .dow-short {
     display: inline;
+  }
+
+  .hijri-short {
+    display: block;
+    font-size: 9px;
+    line-height: 1;
   }
 }
 
@@ -1274,7 +1276,8 @@ body.night .hero-content {
     font-size: 13px;
   }
 
-  .section-sub {
+  .section-sub,
+  .hijri-range {
     color: #000;
     font-size: 12px;
   }
@@ -1288,7 +1291,6 @@ body.night .hero-content {
   #monthlyTable thead th,
   #monthlyTable .minor,
   #monthlyTable td.col-hijri,
-  #monthlyTable .hijri-month th,
   #monthlyTable tr.today td {
     position: static;
     padding-top: 4px;
@@ -1300,10 +1302,6 @@ body.night .hero-content {
 
   #monthlyTable thead th {
     border-bottom-color: #000;
-  }
-
-  #monthlyTable .hijri-month th {
-    padding-top: 8px;
   }
 
   #monthlyTable .jumaat .col-day,
