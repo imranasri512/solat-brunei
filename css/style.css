@@ -160,6 +160,27 @@ body {
   }
 }
 
+@media (max-width: 420px) {
+  .top-nav {
+    gap: 0;
+  }
+
+  .top-nav a {
+    padding: 8px 7px;
+    font-size: 13px;
+  }
+
+  .bell-btn {
+    margin-left: 4px;
+  }
+}
+
+@media (max-width: 350px) {
+  .brand-name {
+    display: none;
+  }
+}
+
 /* Notification panel */
 .notif-panel {
   position: absolute;
@@ -1244,6 +1265,175 @@ body.night .hero-content {
    Print: monthly jadual only
 ========================= */
 
+/* =========================
+   Hala kiblat
+========================= */
+
+.kiblat {
+  padding: 56px 20px;
+  scroll-margin-top: 62px;
+}
+
+.kiblat-inner {
+  display: flex;
+  align-items: center;
+  gap: 56px;
+}
+
+.kiblat-compass {
+  flex: 0 0 300px;
+  text-align: center;
+}
+
+.kiblat-dial {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.kiblat-text {
+  max-width: 460px;
+}
+
+.kiblat h2 {
+  margin: 0 0 16px;
+  font-size: 24px;
+}
+
+.kiblat-place {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+}
+
+.kiblat-angle {
+  margin: 16px 0;
+  color: var(--muted);
+}
+
+.kiblat-angle strong {
+  display: block;
+  font-size: 32px;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+
+.kiblat-hint {
+  min-height: 2.8em;
+  margin: 10px 0 0;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.kiblat.compass-on .kiblat-hint {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.kiblat-note {
+  margin: 16px 0 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.dial-ring {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.28);
+}
+
+.dial-ticks line {
+  stroke: rgba(255, 255, 255, 0.4);
+}
+
+.dial-ticks .major {
+  stroke: #fff;
+  stroke-width: 1.5;
+}
+
+.kiblat-dial text {
+  fill: rgba(255, 255, 255, 0.7);
+  font-size: 15px;
+  font-weight: 600;
+  text-anchor: middle;
+}
+
+.kiblat-dial .north {
+  fill: #e58a8f;
+  font-weight: 800;
+}
+
+.dial-top {
+  fill: #fff;
+}
+
+.dial-pointer line {
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+
+.kaabah {
+  fill: #000;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+
+.kaabah-band,
+.dial-hub {
+  fill: var(--accent);
+}
+
+/* Facing the kiblat */
+.kiblat.aligned .dial-pointer line,
+.kiblat.aligned .kaabah {
+  stroke: #9cc56f;
+}
+
+.kiblat.aligned .dial-top,
+.kiblat.aligned .dial-hub,
+.kiblat.aligned .kaabah-band {
+  fill: #9cc56f;
+}
+
+.kiblat.aligned .kiblat-hint {
+  color: #9cc56f;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+  .kiblat {
+    padding: 28px 20px 40px;
+  }
+
+  .kiblat-inner {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 20px;
+  }
+
+  .kiblat-compass {
+    flex: none;
+  }
+
+  .kiblat-dial {
+    width: min(260px, 100%);
+    margin: 0 auto;
+  }
+
+  .kiblat .btn {
+    width: 100%;
+  }
+}
+
 @media print {
   body {
     background: #fff;
@@ -1253,6 +1443,7 @@ body.night .hero-content {
   .top-bar,
   .hero,
   .hadith-section,
+  .kiblat,
   .events,
   .mobile-prayer-bar,
   .site-footer,

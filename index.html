@@ -21,10 +21,11 @@
 
 <header class="top-bar" id="top">
   <div class="top-bar-inner">
-    <a class="brand" href="#top">🕌 Waktu Solat<span class="brand-extra"> Brunei</span></a>
+    <a class="brand" href="#top" aria-label="Waktu Solat Brunei">🕌<span class="brand-name"> Waktu Solat</span><span class="brand-extra"> Brunei</span></a>
 
     <nav class="top-nav" aria-label="Navigasi utama">
       <a href="#jadual">Jadual</a>
+      <a href="#kiblat">Kiblat</a>
       <a href="#acara">Acara</a>
       <button type="button" class="bell-btn" id="notifBtn" aria-label="Tetapan notifikasi" aria-expanded="false" aria-controls="notifPanel">
         <span aria-hidden="true">🔔</span>
@@ -168,6 +169,48 @@
   </div>
 </section>
 
+<section class="kiblat" id="kiblat">
+  <div class="section-inner">
+  <h2>Hala Kiblat</h2>
+  <div class="kiblat-inner">
+    <div class="kiblat-compass">
+      <svg class="kiblat-dial" viewBox="-130 -140 260 270" aria-hidden="true">
+        <path class="dial-top" d="M0 -121 L-7 -134 L7 -134 Z" />
+        <g id="kiblatDial">
+          <circle class="dial-ring" r="116" />
+          <g class="dial-ticks" id="kiblatTicks"></g>
+          <text class="north" y="-86">U</text>
+          <text x="90" y="5">T</text>
+          <text y="96">S</text>
+          <text x="-90" y="5">B</text>
+          <g class="dial-pointer" id="kiblatPointer">
+            <line y1="0" y2="-66" />
+            <rect class="kaabah" x="-12" y="-92" width="24" height="24" />
+            <rect class="kaabah-band" x="-12" y="-86" width="24" height="4" />
+          </g>
+          <circle class="dial-hub" r="5" />
+        </g>
+      </svg>
+      <p class="kiblat-hint" id="kiblatHint"></p>
+      <button type="button" class="btn" id="kiblatBtn" hidden>Guna kompas</button>
+    </div>
+
+    <div class="kiblat-text">
+      <label class="kiblat-place">
+        <span>Tempat</span>
+        <select class="select" id="kiblatPlace"></select>
+      </label>
+      <p class="kiblat-angle"><strong id="kiblatAngle"></strong> dari utara, ikut arah jam</p>
+      <span class="sr-only" id="kiblatLive" role="status"></span>
+      <p class="kiblat-note">
+        Laman ini tidak meminta lokasi anda. Kompas hanya dibaca dalam telefon anda dan tidak disimpan atau dihantar.
+        Bacaan kompas telefon boleh tersasar beberapa darjah. Sudut daripada Taqwim KHEU 2027 (Jabatan Ukur).
+      </p>
+    </div>
+  </div>
+  </div>
+</section>
+
 <section class="events" id="acara">
   <div class="section-inner">
     <div class="section-head">
@@ -232,6 +275,7 @@
 <script src="js/hijri-data.js"></script>
 <script src="js/hadith-data.js"></script>
 <script src="js/events.js"></script>
+<script src="js/kiblat.js"></script>
 <script src="js/notifications.js"></script>
 <script src="js/render.js"></script>
 <script src="js/background.js"></script>

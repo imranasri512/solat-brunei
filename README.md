@@ -13,6 +13,7 @@ The website is designed to be easy to read at a glance, with a live clock, count
 - ⏰ **Live clock** (Brunei time)
 - 🕋 **Next prayer countdown**
 - 📅 **Monthly prayer timetable** with a month selector (and a print view)
+- 🧭 **Kiblat compass** using the official KHEU angles, without asking for the visitor's location
 - 🗓️ **Upcoming Islamic events** (dates beyond the Hijri data are marked as estimates)
 - 🔔 **Prayer time notifications** (while the site is open or installed to the home screen)
 - 📱 **Mobile-first responsive design**
