@@ -327,10 +327,10 @@ function initMonthSelector() {
 }
 
 /* =========================
-   Mobile prayer bar + day/night
+   Next prayer in the phone header + day/night
 ========================= */
 
-function updateMobilePrayerBar(today, tomorrow) {
+function updateHeaderPrayer(today, tomorrow) {
   const nameEl = document.getElementById("mpbName");
   const timeEl = document.getElementById("mpbTime");
   const cdEl = document.getElementById("mpbCountdown");
@@ -396,7 +396,7 @@ async function loadToday() {
   renderEvents(todayKey);
 
   updateHeroNextPrayer(today, tomorrow);
-  updateMobilePrayerBar(today, tomorrow);
+  updateHeaderPrayer(today, tomorrow);
   applyDayNightMode(today);
   return true;
 }
@@ -421,7 +421,7 @@ function startTimers() {
 
   setInterval(() => {
     if (!todayData) return;
-    updateMobilePrayerBar(todayData, tomorrowData);
+    updateHeaderPrayer(todayData, tomorrowData);
     applyDayNightMode(todayData);
   }, 30000);
 }
@@ -429,13 +429,55 @@ function startTimers() {
 function initTopBar() {
   const bar = document.querySelector(".top-bar");
   if (!bar) return;
-  const update = () => bar.classList.toggle("scrolled", window.scrollY > 20);
+  const countdown = document.querySelector(".hero-center");
+  const update = () => {
+    bar.classList.toggle("scrolled", window.scrollY > 20);
+    // The header shows the next prayer once the big countdown is out of view
+    if (countdown) bar.classList.toggle("past-hero", countdown.getBoundingClientRect().bottom < bar.offsetHeight);
+  };
   window.addEventListener("scroll", update, { passive: true });
+  update();
+}
+
+// Phone dock: highlight the section being read
+function initDock() {
+  const dock = document.getElementById("dock");
+  if (!dock) return;
+
+  const links = [...dock.querySelectorAll("a")];
+  const sections = links.map(link => document.querySelector(link.getAttribute("href")));
+  let holdUntil = 0; // after a tap, keep that tab lit while the page scrolls past the others
+
+  function setCurrent(index) {
+    links.forEach((link, i) => {
+      if (i === index) link.setAttribute("aria-current", "true");
+      else link.removeAttribute("aria-current");
+    });
+  }
+
+  function update() {
+    if (Date.now() < holdUntil) return;
+    let current = 0;
+    sections.forEach((section, i) => {
+      if (section && section.getBoundingClientRect().top <= window.innerHeight * 0.4) current = i;
+    });
+    setCurrent(current);
+  }
+
+  links.forEach((link, i) => link.addEventListener("click", () => {
+    setCurrent(i);
+    holdUntil = Date.now() + 1200;
+    setTimeout(update, 1250);
+  }));
+
+  window.addEventListener("scroll", update, { passive: true });
+  window.addEventListener("resize", update);
   update();
 }
 
 async function initPrayerTimes() {
   initTopBar();
+  initDock();
   initMonthSelector();
   if (typeof initNotifications === "function") initNotifications();
 

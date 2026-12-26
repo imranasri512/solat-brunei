@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <title>Waktu Solat Brunei</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="description" content="Waktu solat harian dan bulanan untuk Brunei Darussalam berdasarkan jadual rasmi KHEU, bersama acara Islam akan datang dan notifikasi waktu solat." />
 
   <!-- Font -->
@@ -19,9 +19,15 @@
 </head>
 <body>
 
-<header class="top-bar" id="top">
+<header class="top-bar">
   <div class="top-bar-inner">
     <a class="brand" href="#top" aria-label="Waktu Solat Brunei">🕌<span class="brand-name"> Waktu Solat</span><span class="brand-extra"> Brunei</span></a>
+
+    <!-- Phones only: next prayer, shown once the big countdown has scrolled away -->
+    <div class="header-prayer" id="headerPrayer">
+      <span class="hp-main"><span id="mpbName">—</span> <span id="mpbTime">—</span></span>
+      <span class="hp-countdown" id="mpbCountdown"></span>
+    </div>
 
     <nav class="top-nav" aria-label="Navigasi utama">
       <a href="#jadual">Jadual</a>
@@ -74,7 +80,7 @@
   </div>
 </header>
 
-<section class="hero">
+<section class="hero" id="top">
   <div class="hero-bg bg-1"></div>
   <div class="hero-bg bg-2"></div>
   <div class="hero-overlay"></div>
@@ -229,12 +235,25 @@
   </div>
 </section>
 
-<div class="mobile-prayer-bar" id="mobilePrayerBar">
-  <span class="mpb-label">Seterusnya</span>
-  <span class="mpb-name" id="mpbName">—</span>
-  <span class="mpb-time" id="mpbTime">—</span>
-  <span class="mpb-countdown" id="mpbCountdown"></span>
-</div>
+<!-- Phone navigation -->
+<nav class="dock" id="dock" aria-label="Navigasi bawah">
+  <a href="#top" aria-current="true">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z" /></svg>
+    <span>Utama</span>
+  </a>
+  <a href="#jadual">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="2" /><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4" /></svg>
+    <span>Jadual</span>
+  </a>
+  <a href="#kiblat">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M15.5 8.5 13.3 13.3 8.5 15.5 10.7 10.7z" /></svg>
+    <span>Kiblat</span>
+  </a>
+  <a href="#acara">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.5A8 8 0 1 1 9.5 4.5a6.5 6.5 0 0 0 10 10z" /></svg>
+    <span>Acara</span>
+  </a>
+</nav>
 
 <footer class="site-footer">
   <div class="footer-content">
