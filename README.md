@@ -15,11 +15,11 @@ The website is designed to be easy to read at a glance, with a live clock, count
 - 📅 **Monthly prayer timetable** with a month selector (and a print view)
 - 🧭 **Kiblat compass** using the official KHEU angles, without asking for the visitor's location
 - 🗓️ **Upcoming Islamic events** (dates beyond the Hijri data are marked as estimates)
-- 🔔 **Prayer time notifications** (while the site is open or installed to the home screen)
 - 📱 **Mobile-first responsive design**
 - 🌙 **Includes Dhuha prayer time**
 - 📍 **Regional offsets** (Tutong +1 min, Belait +3 min)
 - 🌄 **Langit hidup**: the sky, sun, moon phase and theme follow the real prayer times (colours in `js/sky.js`)
+- 🔔 **Notifications with the site closed**, sent by the Worker in `push/` (see `push/README.md`)
 - 🕗 **Always Brunei time** (GMT+8), whatever time zone the phone is on (`js/time.js`)
 - 📑 **Four pages**: Utama, Jadual, Kiblat and Acara, all in `index.html` and switched by `js/page.js`
 - 📲 **Add to home screen**: phone visitors get a small, dismissible prompt (`js/install.js`)
@@ -78,6 +78,7 @@ This project uses **continuous deployment**:
 1. Add `data/YYYY-MM.json` files with **zero-padded** date keys (`"2027-01-01"`).
 2. Add the matching Hijri dates to `js/hijri-data.js`.
 3. Update `PRAYER_DATA_RANGE` at the top of `js/load-prayer-data.js` so the month selector includes the new months.
+4. Add the new months to `push/src/days.js`, so notifications keep going.
 
 Upcoming events use `js/hijri-data.js` where it has the dates and fall back to an
 estimate afterwards, so they become exact automatically once the Hijri data is added.

@@ -259,8 +259,15 @@ html[data-move] :is(.hero, .hadith-section) {
   background: var(--accent);
 }
 
-@media (max-width: 420px) {
-  .brand-extra {
+/* The full name fits next to the next prayer on every phone but the narrowest */
+@media (max-width: 374px) {
+  .brand {
+    font-size: 15px;
+  }
+}
+
+@media (max-width: 349px) {
+  .past-hero .brand-extra {
     display: none;
   }
 }

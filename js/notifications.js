@@ -1,10 +1,11 @@
 /* =========================
    Prayer time notifications
 
-   Notifications are shown while the site is open in a browser tab or is
-   installed to the home screen and running. Browsers do not let a plain
-   website wake itself up in the background, so nothing fires once the tab
-   is fully closed.
+   Two ways, in this order:
+   1. Push: the sender in push/ wakes the phone at prayer time, even when the
+      site is closed. Used whenever the phone and the sender are both ready.
+   2. This page: checks the time itself, so it only works while the site is
+      open. Used when push is not available.
 ========================= */
 
 const NOTIF_STORAGE_KEY = "waktusolat.notifications.v1";
@@ -14,6 +15,7 @@ const NOTIF_PRAYER_NAMES = ["Imsak", "Subuh", "Syuruk", "Dhuha", "Zohor", "Asar"
 
 const NOTIF_DEFAULTS = {
   enabled: false,
+  push: false,
   lead: 0,
   prayers: {
     Imsak: false, Subuh: true, Syuruk: false, Dhuha: false,
@@ -31,6 +33,7 @@ function loadNotifSettings() {
     if (saved && typeof saved === "object") {
       return {
         enabled: !!saved.enabled,
+        push: !!saved.push, // the sender has this phone, so this page stays quiet
         lead: Number(saved.lead) || 0,
         prayers: { ...NOTIF_DEFAULTS.prayers, ...(saved.prayers || {}) }
       };
@@ -68,6 +71,105 @@ async function registerNotificationWorker() {
   } catch (err) {
     return null;
   }
+}
+
+/* ---------- push: works with the site closed ---------- */
+
+const PUSH_API = "/api/push/";
+
+function pushSupported() {
+  return "serviceWorker" in navigator && "PushManager" in window;
+}
+
+function pushPost(action, body) {
+  return fetch(PUSH_API + action, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body)
+  });
+}
+
+function _keyBytes(base64url) {
+  const binary = atob(base64url.replace(/-/g, "+").replace(/_/g, "/"));
+  return Uint8Array.from(binary, char => char.charCodeAt(0));
+}
+
+function _sameKey(subscription, key) {
+  const current = subscription.options && subscription.options.applicationServerKey;
+  if (!current) return true; // the browser does not say: leave it alone
+  const bytes = new Uint8Array(current);
+  return bytes.length === key.length && bytes.every((byte, i) => byte === key[i]);
+}
+
+async function currentPushSubscription() {
+  if (!pushSupported()) return null;
+  const reg = await navigator.serviceWorker.getRegistration();
+  return reg && reg.pushManager ? reg.pushManager.getSubscription() : null;
+}
+
+// Tell the sender about this phone and the current choices. Runs after every
+// change and on every visit, so the two never drift apart.
+async function syncPush() {
+  if (!pushSupported() || !notifSettings.enabled || notificationPermission() !== "granted") return;
+
+  try {
+    const response = await fetch(PUSH_API + "key");
+    const isJson = (response.headers.get("Content-Type") || "").includes("json");
+    if (!response.ok || !isJson) throw new Error("push sender not available");
+    const key = _keyBytes((await response.json()).key);
+
+    await registerNotificationWorker();
+    const reg = await navigator.serviceWorker.ready;
+    let subscription = await reg.pushManager.getSubscription();
+    if (subscription && !_sameKey(subscription, key)) {
+      await subscription.unsubscribe();
+      subscription = null;
+    }
+    if (!subscription) {
+      subscription = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+    }
+
+    const saved = await pushPost("subscribe", {
+      subscription: subscription.toJSON(),
+      prayers: NOTIF_PRAYER_NAMES.filter(name => notifSettings.prayers[name]),
+      lead: notifSettings.lead
+    });
+    if (!saved.ok) throw new Error(`push sender answered ${saved.status}`);
+    notifSettings.push = true;
+  } catch (err) {
+    console.info("Notifications will only work while the site is open:", err.message);
+    // A phone the sender already knows stays with it: this may just be a weak signal
+    const known = await currentPushSubscription().catch(() => null);
+    if (!known) notifSettings.push = false;
+  }
+  saveNotifSettings();
+  syncNotificationUI();
+}
+
+let _pushTimer = 0;
+function syncPushSoon() {
+  clearTimeout(_pushTimer);
+  _pushTimer = setTimeout(syncPush, 600); // one message for several quick taps
+}
+
+async function stopPush() {
+  notifSettings.push = false;
+  saveNotifSettings();
+  try {
+    const subscription = await currentPushSubscription();
+    if (!subscription) return;
+    await subscription.unsubscribe(); // this alone stops every notification
+    await pushPost("unsubscribe", { endpoint: subscription.endpoint });
+  } catch (err) { /* offline: the sender forgets the phone when a push bounces */ }
+}
+
+async function sendTestNotification() {
+  const subscription = notifSettings.push ? await currentPushSubscription().catch(() => null) : null;
+  if (subscription) {
+    const sent = await pushPost("test", { endpoint: subscription.endpoint }).then(r => r.ok, () => false);
+    if (sent) return;
+  }
+  showPrayerNotification("Waktu Solat Brunei", "Notifikasi berfungsi. Semoga bermanfaat.", "test");
 }
 
 /* ---------- showing a notification ---------- */
@@ -116,6 +218,7 @@ function _prayerDateTime(dateKey, time) {
 
 async function checkNotifications() {
   if (!notifSettings.enabled || notificationPermission() !== "granted") return;
+  if (notifSettings.push) return; // the sender takes care of it
 
   const now = bruneiNow();
   const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
@@ -157,9 +260,19 @@ async function checkNotifications() {
 
 function describeNotificationStatus() {
   const perm = notificationPermission();
-  if (perm === "unsupported") return "Pelayar ini tidak menyokong notifikasi.";
+  if (perm === "unsupported") {
+    // iPhone only offers notifications once the site is on the home screen
+    const kind = typeof installKind === "function" ? installKind() : null;
+    if (kind === "ios") return "Di iPhone, tambah laman ini ke skrin utama dahulu, kemudian aktifkan notifikasi dari sana.";
+    if (kind === "inapp") return "Buka laman ini di Safari atau Chrome untuk aktifkan notifikasi.";
+    return "Pelayar ini tidak menyokong notifikasi.";
+  }
   if (perm === "denied") return "Notifikasi disekat. Benarkan di tetapan pelayar untuk laman ini.";
-  if (notifSettings.enabled && perm === "granted") return "Aktif. Anda akan dimaklumkan semasa laman ini dibuka.";
+  if (notifSettings.enabled && perm === "granted") {
+    return notifSettings.push
+      ? "Aktif. Notifikasi sampai walaupun laman ini ditutup."
+      : "Aktif semasa laman ini dibuka sahaja.";
+  }
   return "Belum aktif.";
 }
 
@@ -193,6 +306,7 @@ async function setNotificationsEnabled(wantEnabled) {
     notifSettings.enabled = false;
     saveNotifSettings();
     syncNotificationUI();
+    await stopPush();
     return;
   }
 
@@ -207,6 +321,8 @@ async function setNotificationsEnabled(wantEnabled) {
     await registerNotificationWorker();
     notifSettings.enabled = true;
     saveNotifSettings();
+    syncNotificationUI();
+    await syncPush();
     checkNotifications();
   } else {
     notifSettings.enabled = false;
@@ -246,22 +362,23 @@ function initNotifications() {
   document.getElementById("notifLead").addEventListener("change", e => {
     notifSettings.lead = Number(e.target.value) || 0;
     saveNotifSettings();
+    syncPushSoon();
   });
 
   document.querySelectorAll("#notifPrayers input[type=checkbox]").forEach(box => {
     box.addEventListener("change", () => {
       notifSettings.prayers[box.value] = box.checked;
       saveNotifSettings();
+      syncPushSoon();
     });
   });
 
-  document.getElementById("notifTest").addEventListener("click", () => {
-    showPrayerNotification("Waktu Solat Brunei", "Notifikasi berfungsi. Semoga bermanfaat.", "test");
-  });
+  document.getElementById("notifTest").addEventListener("click", sendTestNotification);
 
   // If the person already allowed notifications earlier, make sure the worker is ready.
   if (notifSettings.enabled && notificationPermission() === "granted") {
     registerNotificationWorker();
+    syncPush();
   } else if (notifSettings.enabled) {
     notifSettings.enabled = false; // permission was revoked in the browser
     saveNotifSettings();

@@ -1,0 +1,10 @@
+{
+  // Sends prayer notifications when the site is closed. See push/README.md.
+  "name": "waktusolat-push",
+  "main": "src/index.js",
+  "compatibility_date": "2026-10-01",
+  "routes": [{ "pattern": "waktusolatbn.com/api/push/*", "zone_name": "waktusolatbn.com" }],
+  "durable_objects": { "bindings": [{ "name": "SHARDS", "class_name": "PushShard" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["PushShard"] }],
+  "observability": { "enabled": true }
+}

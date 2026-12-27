@@ -8,3 +8,8 @@
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Notification sender (push/)
+node_modules/
+.wrangler/
+.dev.vars
