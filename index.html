@@ -100,7 +100,7 @@
     </div>
 
     <div class="hero-center">
-      <div class="next-label">Seterusnya di <label class="daerah-pick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z" /><circle cx="12" cy="10" r="2.3" /></svg><span class="sr-only">Daerah</span><select class="daerah-select"></select></label></div>
+      <div class="next-label"><span>Seterusnya di</span> <label class="daerah-pick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z" /><circle cx="12" cy="10" r="2.3" /></svg><span class="sr-only">Daerah</span><select class="daerah-select"></select></label></div>
       <div class="next-name" id="nextPrayerName">—</div>
       <div class="next-line">
         <span id="nextPrayerTime"></span>
@@ -115,6 +115,16 @@
     <div class="sky-path">
       <div class="sun" id="sun"></div>
       <svg class="moon" id="moon" viewBox="-32 -32 64 64"><circle r="30" /><path id="moonLit" /></svg>
+    </div>
+    <div class="day-life">
+      <svg class="cloud c1" viewBox="0 0 96 40"><path id="cloud" d="M18 40A11 11 0 0 1 17 18A17 17 0 0 1 49 11A13 13 0 0 1 72 19A11 11 0 0 1 78 40Z" /></svg>
+      <svg class="cloud c2" viewBox="0 0 96 40"><use href="#cloud" /></svg>
+      <svg class="cloud c3" viewBox="0 0 96 40"><use href="#cloud" /></svg>
+      <div class="birds">
+        <svg viewBox="0 -2 18 9"><path d="M0 5Q5 -1 9 5Q13 -1 18 5" /></svg>
+        <svg viewBox="0 -2 18 9"><path d="M0 5Q5 -1 9 5Q13 -1 18 5" /></svg>
+        <svg viewBox="0 -2 18 9"><path d="M0 5Q5 -1 9 5Q13 -1 18 5" /></svg>
+      </div>
     </div>
     <svg class="masjid" viewBox="0 0 400 200" preserveAspectRatio="xMidYMax meet"><g class="soas">
         <path class="b" d="M313 200V76H325V200Z"/>
@@ -310,7 +320,7 @@
       <div>
         <h2>Jadual <span class="print-only">Waktu Solat </span>Bulanan</h2>
         <p class="print-only" id="printMonth"></p>
-        <p class="section-sub">Ikut Taqwim rasmi KHEU, untuk daerah <label class="daerah-pick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z" /><circle cx="12" cy="10" r="2.3" /></svg><span class="sr-only">Daerah</span><select class="daerah-select"></select></label></p>
+        <p class="section-sub with-daerah"><span>Ikut Taqwim rasmi KHEU, untuk daerah</span> <label class="daerah-pick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z" /><circle cx="12" cy="10" r="2.3" /></svg><span class="sr-only">Daerah</span><select class="daerah-select"></select></label></p>
       </div>
 
       <div class="month-controls">

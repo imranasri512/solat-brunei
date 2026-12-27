@@ -158,6 +158,10 @@ function updateSky(times, now = bruneiNow()) {
   // Stars fade with the light
   hero.style.setProperty("--night", (choice === "day" ? 0 : night).toFixed(2));
 
+  // Clouds and birds: in after Syuruk, out by Maghrib, faint in dark mode
+  const day = Math.min(Math.max(Math.min(minute - syuruk, maghrib - minute) / 30, 0), 1);
+  hero.style.setProperty("--day", (day * (choice === "night" ? 0.22 : 1)).toFixed(2));
+
   // Sun from Syuruk to Maghrib, moon for the rest
   _placeInSky(document.getElementById("sun"), (minute - syuruk) / (maghrib - syuruk));
   const sinceMaghrib = minute >= maghrib ? minute - maghrib : minute + 1440 - maghrib;
