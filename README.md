@@ -67,6 +67,8 @@ The site no longer uses photos.
 
 ## 🚀 Development & Deployment
 
+**Before every push that changes `css/` or `js/`, run `node tools/version.mjs`.** It gives changed files a new address, so returning visitors never see the new page with old styles.
+
 This project uses **continuous deployment**:
 
 - Changes are committed to GitHub
