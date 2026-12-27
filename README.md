@@ -20,6 +20,7 @@ The website is designed to be easy to read at a glance, with a live clock, count
 - 🌙 **Includes Dhuha prayer time**
 - 📍 **Regional offsets** (Tutong +1 min, Belait +3 min)
 - 🌄 **Langit hidup**: the sky, sun, moon phase and theme follow the real prayer times (colours in `js/sky.js`)
+- 📑 **Four pages**: Utama, Jadual, Kiblat and Acara, all in `index.html` and switched by `js/page.js`
 - 🔒 Served securely via HTTPS (Cloudflare Pages)
 
 ---

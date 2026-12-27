@@ -17,7 +17,7 @@
   --accent-rgb: 232 199 122;
   --on-accent: #1a1509;
   --accent-soft: rgb(var(--accent-rgb) / 0.16);
-  --green: var(--green);
+  --green: #9cc56f;
   --red: #f0949a;
   --radius: 16px;
   --sky-ink: 255 255 255;
@@ -44,7 +44,6 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: env(safe-area-inset-top); /* the header grows by the same amount */
 }
 
 body {
@@ -77,6 +76,45 @@ body {
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* =========================
+   Pages: one at a time (js/page.js sets data-page)
+========================= */
+
+@media screen {
+  html[data-page]:not([data-page="utama"]) :is(.hero, .hadith-section),
+  html[data-page]:not([data-page="jadual"]) .monthly,
+  html[data-page]:not([data-page="kiblat"]) .kiblat,
+  html[data-page]:not([data-page="acara"]) .events {
+    display: none;
+  }
+
+  /* Short pages still fill the screen, with the footer at the bottom */
+  html[data-page] body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100svh;
+  }
+
+  .monthly,
+  .kiblat,
+  .events {
+    flex: 1 0 auto;
+    padding: calc(62px + 28px + env(safe-area-inset-top)) 20px 56px;
+    scroll-margin-top: 100vh; /* opening /#kiblat starts at the very top */
+  }
+
+  .hadith-section {
+    flex: 1 0 auto;
+  }
+}
+
+.monthly h2:focus,
+.kiblat h2:focus,
+.events h2:focus {
+  outline: none;
 }
 
 /* =========================
@@ -136,6 +174,11 @@ body {
   padding: 8px 12px;
   border-radius: 999px;
   transition: background 0.2s ease;
+}
+
+.top-nav a[aria-current] {
+  background: rgb(var(--ink) / 0.12);
+  color: rgb(var(--ink));
 }
 
 .top-nav a:hover {
@@ -711,17 +754,6 @@ body {
    Sections (jadual + events)
 ========================= */
 
-.monthly,
-.events {
-  padding: 56px 20px;
-  background: var(--bg);
-  scroll-margin-top: 56px;
-}
-
-.events {
-  padding-top: 24px;
-}
-
 .section-inner {
   max-width: 1000px;
   margin: 0 auto;
@@ -738,7 +770,8 @@ body {
 
 .section-head h2 {
   margin: 0;
-  font-size: 24px;
+  font-size: 28px;
+  letter-spacing: -0.02em;
 }
 
 .monthly .section-head > div:first-child {
@@ -855,6 +888,13 @@ body {
   color: var(--on-accent);
 }
 
+/* The highlight also wins over the Jumaat and Ahad colours */
+@media screen {
+  #monthlyTable tr.today td[class] {
+    color: var(--on-accent);
+  }
+}
+
 @media (max-width: 768px) {
   .monthly .section-inner {
     margin: 0 -8px;
@@ -961,7 +1001,7 @@ body {
 
 .events-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
   gap: 14px;
 }
 
@@ -1385,11 +1425,6 @@ body {
    Hala kiblat
 ========================= */
 
-.kiblat {
-  padding: 56px 20px;
-  scroll-margin-top: 62px;
-}
-
 .kiblat-inner {
   display: flex;
   align-items: center;
@@ -1413,7 +1448,8 @@ body {
 
 .kiblat h2 {
   margin: 0 0 16px;
-  font-size: 24px;
+  font-size: 28px;
+  letter-spacing: -0.02em;
 }
 
 .kiblat-place {
@@ -1529,10 +1565,6 @@ body {
 }
 
 @media (max-width: 768px) {
-  .kiblat {
-    padding: 28px 20px 40px;
-  }
-
   .kiblat-inner {
     flex-direction: column;
     align-items: stretch;
@@ -1584,6 +1616,11 @@ body {
     display: block;
     margin: 4px 0 0;
     font-size: 13px;
+  }
+
+  h2 .print-only {
+    display: inline;
+    font-size: inherit;
   }
 
   .section-sub,

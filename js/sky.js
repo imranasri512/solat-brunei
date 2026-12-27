@@ -155,6 +155,19 @@ function updateSky(times, now = new Date()) {
   hero.classList.toggle("jumaat", now.getDay() === 5);
 
   root.dataset.theme = minute >= syuruk && minute < maghrib ? "day" : "night";
-  const themeColour = document.querySelector('meta[name="theme-color"]');
-  if (themeColour) themeColour.setAttribute("content", _css(palette[0]));
+  _skyTop = _css(palette[0]);
+  colourBrowserBar();
 }
+
+// The phone's status bar matches the sky on the home page and the page background elsewhere
+let _skyTop = "";
+
+function colourBrowserBar() {
+  const root = document.documentElement;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (!meta || !_skyTop) return;
+  const colour = root.dataset.page === "utama" ? _skyTop : getComputedStyle(root).getPropertyValue("--bg").trim();
+  meta.setAttribute("content", colour);
+}
+
+window.addEventListener("pagechange", colourBrowserBar);
