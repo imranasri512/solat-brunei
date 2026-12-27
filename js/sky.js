@@ -13,9 +13,9 @@ const SKY_COLOURS = {
   malam:   ["#060b24", "#1f2f74", "#33448f", "#212f6d", "#c4963c", "#080e2e", "#ffd27a", "#ffc46b"],
   subuh:   ["#131d55", "#8d6299", "#4a4b93", "#30326f", "#c08e42", "#131940", "#ffd27a", "#ffc46b"],
   syuruk:  ["#41579f", "#ffb088", "#f7d3c4", "#c98f8f", "#e0913a", "#3b3f7c", "#a8646e", "#ffe0ae"],
-  pagi:    ["#1a69b0", "#bfe4fb", "#ffffff", "#c9dcec", "#e2a22b", "#0f5fa6", "#7ea3c4", "#fff8dc"],
-  zohor:   ["#0e69c0", "#9ad7ff", "#ffffff", "#c6dbed", "#e2a22b", "#0b569c", "#7ea3c4", "#ffffff"],
-  petang:  ["#cfa56a", "#ffe9bf", "#fffaf0", "#ead2ab", "#d18a24", "#8a5a22", "#a98452", "#fffbe9"],
+  pagi:    ["#1a69b0", "#bfe4fb", "#ffffff", "#c9dcec", "#e2a22b", "#0f5fa6", "#7ea3c4", "#ffeaa8"],
+  zohor:   ["#0e69c0", "#9ad7ff", "#ffffff", "#c6dbed", "#e2a22b", "#0b569c", "#7ea3c4", "#ffdf80"],
+  petang:  ["#cfa56a", "#ffe9bf", "#fffaf0", "#ead2ab", "#d18a24", "#8a5a22", "#a98452", "#fff0b8"],
   asar:    ["#ee9f3c", "#ffdc98", "#fff4de", "#eac28a", "#c76f18", "#944a10", "#a7682c", "#fff3cf"],
   senja:   ["#d9682f", "#ffc073", "#ffdcae", "#cf8a5e", "#b9560f", "#74301b", "#93502c", "#fff0c4"],
   maghrib: ["#56216a", "#ff7c46", "#8a3a68", "#5f2352", "#f0a23a", "#381140", "#ffd27a", "#ffc46b"]
