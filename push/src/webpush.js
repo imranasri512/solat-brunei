@@ -39,6 +39,16 @@ export async function vapidHeader(origin, keys, contact, now = Date.now()) {
   return `vapid t=${unsigned}.${toBase64Url(signature)}, k=${keys.publicKey}`;
 }
 
+// True for a real point on the P-256 curve, false for made-up bytes
+export async function isPublicKey(value) {
+  try {
+    await crypto.subtle.importKey("raw", fromBase64Url(value), { name: "ECDH", namedCurve: "P-256" }, false, []);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 async function hkdf(salt, secret, info, length) {
   const key = await crypto.subtle.importKey("raw", secret, "HKDF", false, ["deriveBits"]);
   return new Uint8Array(await crypto.subtle.deriveBits({ name: "HKDF", hash: "SHA-256", salt, info }, key, length * 8));

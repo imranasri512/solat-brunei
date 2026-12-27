@@ -22,18 +22,8 @@ function timeToMinutes(t) {
   return h * 60 + m;
 }
 
-function renderDates(todayKey) {
-  const dateEl = document.getElementById("dateText");
+function renderHijriDate(todayKey) {
   const hijriEl = document.getElementById("hijriDate");
-
-  if (dateEl) {
-    dateEl.innerText = bruneiNow().toLocaleDateString("ms-MY", {
-      weekday: "long",
-      day: "numeric",
-      month: "long",
-      year: "numeric"
-    });
-  }
 
   if (hijriEl && typeof hijriData !== "undefined") {
     hijriEl.innerText =
@@ -378,7 +368,7 @@ async function loadToday() {
   todayData = today;
   tomorrowData = tomorrow;
 
-  renderDates(todayKey);
+  renderHijriDate(todayKey);
   renderDailyHadith(todayKey);
   renderToday(today);
   renderEvents(todayKey);

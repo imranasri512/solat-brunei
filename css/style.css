@@ -2,6 +2,14 @@
    Base
 ========================= */
 
+/* Served from this site, so visitors' phones never contact Google */
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("../fonts/plus-jakarta-sans.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+
 /* Night is the default. js/theme.js and js/sky.js set data-theme="day" from Syuruk to Maghrib. */
 :root {
   color-scheme: dark;
@@ -1483,39 +1491,6 @@ html:not([data-page="utama"]) .install-bar {
 .about-page {
   background: #111;
   color: rgba(255, 255, 255, 0.9);
-}
-
-.about-content {
-  max-width: 720px;
-  margin: 80px auto 120px;
-  padding: 0 20px;
-  line-height: 1.7;
-}
-
-.about-content h1 {
-  font-size: 28px;
-  margin-bottom: 20px;
-}
-
-.about-content h2 {
-  font-size: 20px;
-  margin-top: 32px;
-  margin-bottom: 12px;
-}
-
-.about-content p {
-  margin-bottom: 14px;
-}
-
-.about-content a {
-  color: rgba(255, 255, 255, 0.9);
-  text-decoration: underline;
-}
-
-.about-note {
-  opacity: 0.8;
-  font-size: 14px;
-  margin-top: 24px;
 }
 
 /* Hero */

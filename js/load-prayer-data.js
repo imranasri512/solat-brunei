@@ -35,13 +35,6 @@ function loadMonthData(ym) {
   return promise;
 }
 
-// Current month (kept for compatibility with older code).
-async function loadPrayerData() {
-  const now = bruneiNow();
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  return loadMonthData(`${now.getFullYear()}-${month}`);
-}
-
 // One day's prayer times by key ("2026-10-06"), or null if there is no data.
 async function getPrayerDay(dateKey) {
   try {

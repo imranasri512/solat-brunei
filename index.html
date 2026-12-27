@@ -6,8 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="description" content="Waktu solat harian dan bulanan untuk Brunei Darussalam berdasarkan jadual rasmi KHEU, bersama acara Islam akan datang dan notifikasi waktu solat." />
 
-  <!-- Font -->
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="preload" href="/fonts/plus-jakarta-sans.woff2" as="font" type="font/woff2" crossorigin>
 
   <script src="js/time.js"></script>
   <script src="js/theme.js"></script>
@@ -27,7 +26,7 @@
     <a class="brand" href="#top" aria-label="Waktu Solat Brunei">Waktu Solat<span class="brand-extra"> Brunei</span></a>
 
     <!-- Phones only: next prayer, shown once the big countdown has scrolled away -->
-    <div class="header-prayer" id="headerPrayer">
+    <div class="header-prayer">
       <span class="hp-main"><span id="mpbName">—</span> <span id="mpbTime">—</span></span>
       <span class="hp-countdown" id="mpbCountdown"></span>
     </div>
@@ -321,7 +320,7 @@
 
     <p class="hijri-range" id="hijriRange"></p>
 
-    <div class="table-wrapper" id="tableWrapper">
+    <div class="table-wrapper">
       <table id="monthlyTable">
         <colgroup>
           <col class="c-day"><col class="c-dow"><col class="c-hijri">

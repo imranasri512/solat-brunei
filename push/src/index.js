@@ -13,7 +13,7 @@
 import { DurableObject } from "cloudflare:workers";
 import { DAYS } from "./days.js";
 import { LEADS, PRAYERS, message, nextEvents } from "./schedule.js";
-import { createVapidKeys, encrypt, fromBase64Url, vapidHeader } from "./webpush.js";
+import { createVapidKeys, encrypt, fromBase64Url, isPublicKey, vapidHeader } from "./webpush.js";
 
 const SHARD_COUNT = 8;
 const BATCH = 10;
@@ -24,7 +24,7 @@ const CONTACT = "https://waktusolatbn.com";
 // Only real browser push services, so nobody can make us call other addresses
 const PUSH_HOSTS = [/^fcm\.googleapis\.com$/, /\.push\.apple\.com$/, /\.push\.services\.mozilla\.com$/, /\.notify\.windows\.com$/];
 
-const json = (body, status = 200) => Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
+const json = (body, status = 200) => Response.json(body, { status, headers: { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
 
 function allowedEndpoint(value, env) {
   try {
@@ -36,12 +36,12 @@ function allowedEndpoint(value, env) {
   }
 }
 
-function readSubscription(body, env) {
+async function readSubscription(body, env) {
   const { subscription, prayers, lead } = body || {};
   if (!allowedEndpoint(subscription?.endpoint, env)) return null;
   try {
-    if (fromBase64Url(subscription.keys.p256dh).length !== 65) return null;
     if (fromBase64Url(subscription.keys.auth).length !== 16) return null;
+    if (!(await isPublicKey(subscription.keys.p256dh))) return null;
   } catch {
     return null;
   }
@@ -66,6 +66,10 @@ export default {
     if (request.method !== "POST") return json({ error: "not found" }, 404);
     if (request.headers.get("Origin") !== url.origin) return json({ error: "forbidden" }, 403);
 
+    // The address is only counted for a minute by Cloudflare, never stored by us
+    const visitor = request.headers.get("CF-Connecting-IP") || "unknown";
+    if (!(await env.LIMITER.limit({ key: visitor })).success) return json({ error: "too many requests" }, 429);
+
     const raw = await request.text();
     if (raw.length > 4096) return json({ error: "too large" }, 413);
     let body;
@@ -76,9 +80,14 @@ export default {
     }
 
     if (action === "subscribe") {
-      const row = readSubscription(body, env);
+      const row = await readSubscription(body, env);
       if (!row) return json({ error: "bad request" }, 400);
-      const saved = await (await shardFor(row.endpoint, env)).save(row);
+      const shard = await shardFor(row.endpoint, env);
+      if (!row.mask) {
+        await shard.remove(row.endpoint); // no prayers chosen: nothing to keep
+        return json({ ok: true });
+      }
+      const saved = await shard.save(row);
       return json({ ok: saved }, saved ? 200 : 503);
     }
 
