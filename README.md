@@ -22,7 +22,7 @@ The website is designed to be easy to read at a glance, with a live clock, count
 - 🔔 **Notifications with the site closed**, sent by the Worker in `push/` (see `push/README.md`)
 - 🕗 **Always Brunei time** (GMT+8), whatever time zone the phone is on (`js/time.js`)
 - 📑 **Four pages**: Utama, Jadual, Kiblat and Acara, all in `index.html` and switched by `js/page.js`
-- 📲 **Add to home screen**: phone visitors get a small, dismissible prompt (`js/install.js`)
+- 📲 **Add to home screen**: a small, dismissible bar for phone visitors, which then offers notifications in the installed app (`js/install.js`)
 - 🔒 Served securely via HTTPS (Cloudflare Pages)
 
 ---

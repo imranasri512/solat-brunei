@@ -12,6 +12,8 @@
    how to get the new one, once. iPhone never updates an icon by itself. New
    installs start at /?app=2 (see manifest.webmanifest), old ones at /. After
    another icon change, raise the number here and in the manifest.
+
+   And it offers notifications, once, the first time the installed app opens.
 ========================= */
 
 const INSTALL_KEY = "installHiddenUntil";
@@ -19,6 +21,8 @@ const INSTALL_HIDE_DAYS = 30;
 
 const ICON_KEY = "iconVersion";
 const ICON_VERSION = "2";
+
+const NOTIF_OFFER_KEY = "notifOffered";
 
 const SHARE_ICON = "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M12 14.5V3.5M8 7l4-3.8L16 7M8 10.5H5.5V20h13v-9.5H16' /></svg>";
 
@@ -74,25 +78,65 @@ function hasOldIcon() {
   }
 }
 
-function initIconNotice(bar, sheet) {
+// The same bar, with another message. `key` remembers that it has been dealt with.
+function showNotice({ key, value, title, text, button, onTap }) {
+  const bar = document.getElementById("installBar");
   const done = () => {
     bar.hidden = true;
     try {
-      localStorage.setItem(ICON_KEY, ICON_VERSION);
+      localStorage.setItem(key, value);
     } catch {
       // storage blocked
     }
   };
 
-  document.getElementById("installText").innerHTML = "<strong>Ikon baharu</strong> Tukar ikon di skrin utama.";
-  document.getElementById("installTitle").textContent = "Dapatkan ikon baharu";
-  document.getElementById("installBtn").textContent = "Cara";
-  setInstallSteps(INSTALL_STEPS.newIcon);
-
-  document.getElementById("installBtn").addEventListener("click", () => sheet.showModal());
+  document.getElementById("installText").innerHTML = `<strong>${title}</strong> ${text}`;
+  const tapped = document.getElementById("installBtn");
+  tapped.textContent = button;
+  tapped.addEventListener("click", event => {
+    event.stopPropagation(); // a tap outside the notification panel closes it
+    onTap();
+    done();
+  });
   document.getElementById("installClose").addEventListener("click", done);
-  sheet.addEventListener("close", done);
+  bar.setAttribute("aria-label", title);
   setTimeout(() => { bar.hidden = false; }, 3000);
+}
+
+function initIconNotice(sheet) {
+  document.getElementById("installTitle").textContent = "Dapatkan ikon baharu";
+  setInstallSteps(INSTALL_STEPS.newIcon);
+  showNotice({
+    key: ICON_KEY,
+    value: ICON_VERSION,
+    title: "Ikon baharu",
+    text: "Tukar ikon di skrin utama.",
+    button: "Cara",
+    onTap: () => sheet.showModal()
+  });
+}
+
+// First time in the installed app: offer notifications, unless already answered
+function shouldOfferNotifications() {
+  try {
+    return notificationPermission() === "default" && !localStorage.getItem(NOTIF_OFFER_KEY);
+  } catch {
+    return false;
+  }
+}
+
+function initNotificationOffer() {
+  showNotice({
+    key: NOTIF_OFFER_KEY,
+    value: "1",
+    title: "Notifikasi solat",
+    text: "Walaupun app ditutup.",
+    button: "Aktifkan",
+    onTap: () => {
+      setNotificationsEnabled(true); // asks for permission, which must follow a tap
+      document.getElementById("notifBtn").click(); // and shows the choices
+    }
+  });
 }
 
 function initInstallSheet(sheet) {
@@ -111,7 +155,8 @@ function initInstall() {
   if (!bar || !sheet || !kind || typeof sheet.showModal !== "function") return;
   initInstallSheet(sheet);
   if (installed) {
-    if (hasOldIcon()) initIconNotice(bar, sheet);
+    if (hasOldIcon()) initIconNotice(sheet);
+    else if (shouldOfferNotifications()) initNotificationOffer();
     return;
   }
 

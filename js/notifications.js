@@ -267,6 +267,7 @@ function describeNotificationStatus() {
     if (kind === "inapp") return "Buka laman ini di Safari atau Chrome untuk aktifkan notifikasi.";
     return "Pelayar ini tidak menyokong notifikasi.";
   }
+  if (perm === "denied" && navigator.standalone) return "Notifikasi disekat. Benarkan di Settings > Notifications > Waktu Solat.";
   if (perm === "denied") return "Notifikasi disekat. Benarkan di tetapan pelayar untuk laman ini.";
   if (notifSettings.enabled && perm === "granted") {
     return notifSettings.push
