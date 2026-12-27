@@ -203,7 +203,14 @@ function initKiblat() {
     }).observe(section);
   }
 
-  showPlace();
+  // Start with the town of the chosen daerah
+  const useDaerah = () => {
+    const i = KIBLAT_PLACES.findIndex(place => place.name === currentDaerah().kiblat);
+    if (i >= 0) select.value = String(i);
+    showPlace();
+  };
+  window.addEventListener("daerahchange", useDaerah);
+  useDaerah();
   setHint(defaultHint);
 }
 

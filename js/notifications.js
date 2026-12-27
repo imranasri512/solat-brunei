@@ -132,7 +132,8 @@ async function syncPush() {
     const saved = await pushPost("subscribe", {
       subscription: subscription.toJSON(),
       prayers: NOTIF_PRAYER_NAMES.filter(name => notifSettings.prayers[name]),
-      lead: notifSettings.lead
+      lead: notifSettings.lead,
+      extra: currentDaerah().add
     });
     if (!saved.ok) throw new Error(`push sender answered ${saved.status}`);
     notifSettings.push = true;
@@ -375,6 +376,8 @@ function initNotifications() {
   });
 
   document.getElementById("notifTest").addEventListener("click", sendTestNotification);
+
+  window.addEventListener("daerahchange", syncPushSoon);
 
   // If the person already allowed notifications earlier, make sure the worker is ready.
   if (notifSettings.enabled && notificationPermission() === "granted") {

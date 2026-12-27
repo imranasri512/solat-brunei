@@ -209,6 +209,7 @@ function renderMonthly(data) {
 
   tbody.innerHTML = keys
     .map((key, i) => {
+      const times = dayForDaerah(data[key]);
       const [y, m, day] = key.split("-").map(Number);
       const dow = new Date(y, m - 1, day).getDay();
       const dayClass = dow === 5 ? "jumaat" : dow === 0 ? "ahad" : "";
@@ -223,8 +224,8 @@ function renderMonthly(data) {
         hijri = `${h.day}<span class="hijri-full"> ${h.month}</span>${short}`;
       }
 
-      const times = PRAYER_ORDER
-        .map(name => `<td${SECONDARY_TIMES.includes(name) ? ' class="minor"' : ""}>${data[key][name] || "-"}</td>`)
+      const cells = PRAYER_ORDER
+        .map(name => `<td${SECONDARY_TIMES.includes(name) ? ' class="minor"' : ""}>${times[name] || "-"}</td>`)
         .join("");
 
       return `
@@ -232,7 +233,7 @@ function renderMonthly(data) {
           <td class="col-day">${day}</td>
           <td class="col-dow"><span class="dow-full">${WEEKDAYS[dow]}</span><span class="dow-short">${WEEKDAYS_SHORT[dow]}</span></td>
           <td class="col-hijri">${hijri}</td>
-          ${times}
+          ${cells}
         </tr>`;
     })
     .join("");
@@ -269,7 +270,7 @@ function updateMonthControls() {
   if (select) select.value = selectedMonth;
   if (prev) prev.disabled = index <= 0;
   if (next) next.disabled = index === -1 || index >= months.length - 1;
-  if (printLabel) printLabel.textContent = `${monthLabel(selectedMonth)} · Berdasarkan Jadual KHEU`;
+  if (printLabel) printLabel.textContent = `${monthLabel(selectedMonth)} · Daerah ${currentDaerah().name} · Ikut Taqwim rasmi KHEU`;
 }
 
 async function showMonth(ym) {
@@ -422,6 +423,11 @@ function initTopBar() {
 async function initPrayerTimes() {
   initTopBar();
   initMonthSelector();
+  initEventFilters();
+  window.addEventListener("daerahchange", () => {
+    showMonth(selectedMonth);
+    loadToday();
+  });
   if (typeof initNotifications === "function") initNotifications();
 
   const ok = await loadToday();

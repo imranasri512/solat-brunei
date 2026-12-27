@@ -2,8 +2,8 @@
   Prayer notifications that arrive even when the site is closed.
 
   What is stored, per phone: the push address its browser gave us, the keys to
-  encrypt for it, the chosen prayers and the chosen lead time. No name, no
-  location, no IP address.
+  encrypt for it, the chosen prayers, the lead time and the minutes to add for
+  the chosen daerah (0, 1 or 3). No name, no location, no IP address.
 
   Phones are spread over a few Durable Objects ("shards"). Each one sleeps
   until the next prayer time, then sends in small batches, one batch per alarm,
@@ -12,7 +12,7 @@
 
 import { DurableObject } from "cloudflare:workers";
 import { DAYS } from "./days.js";
-import { LEADS, PRAYERS, message, nextEvents } from "./schedule.js";
+import { EXTRAS, LEADS, PRAYERS, message, nextEvents } from "./schedule.js";
 import { createVapidKeys, encrypt, fromBase64Url, isPublicKey, vapidHeader } from "./webpush.js";
 
 const SHARD_COUNT = 8;
@@ -37,7 +37,7 @@ function allowedEndpoint(value, env) {
 }
 
 async function readSubscription(body, env) {
-  const { subscription, prayers, lead } = body || {};
+  const { subscription, prayers, lead, extra = 0 } = body || {}; // pages opened before the daerah picker send no extra
   if (!allowedEndpoint(subscription?.endpoint, env)) return null;
   try {
     if (fromBase64Url(subscription.keys.auth).length !== 16) return null;
@@ -45,9 +45,9 @@ async function readSubscription(body, env) {
   } catch {
     return null;
   }
-  if (!Array.isArray(prayers) || !LEADS.includes(lead)) return null;
+  if (!Array.isArray(prayers) || !LEADS.includes(lead) || !EXTRAS.includes(extra)) return null;
   const mask = PRAYERS.reduce((bits, name, i) => (prayers.includes(name) ? bits | (1 << i) : bits), 0);
-  return { endpoint: subscription.endpoint, p256dh: subscription.keys.p256dh, auth: subscription.keys.auth, mask, lead };
+  return { endpoint: subscription.endpoint, p256dh: subscription.keys.p256dh, auth: subscription.keys.auth, mask, lead, extra };
 }
 
 async function shardFor(endpoint, env) {
@@ -117,9 +117,14 @@ export class PushShard extends DurableObject {
       auth TEXT NOT NULL,
       mask INTEGER NOT NULL,
       lead INTEGER NOT NULL,
-      tested INTEGER NOT NULL DEFAULT 0
+      tested INTEGER NOT NULL DEFAULT 0,
+      extra INTEGER NOT NULL DEFAULT 0
     )`);
-    this.sql.exec("CREATE INDEX IF NOT EXISTS phones_lead ON phones (lead, id)");
+    // Phones saved before the daerah picker existed
+    const columns = this.sql.exec("PRAGMA table_info(phones)").toArray().map(column => column.name);
+    if (!columns.includes("extra")) this.sql.exec("ALTER TABLE phones ADD COLUMN extra INTEGER NOT NULL DEFAULT 0");
+    this.sql.exec("DROP INDEX IF EXISTS phones_lead");
+    this.sql.exec("CREATE INDEX IF NOT EXISTS phones_when ON phones (lead, extra, id)");
     this.tokens = new Map(); // signed VAPID headers, reused until they are nearly out of date
   }
 
@@ -142,13 +147,13 @@ export class PushShard extends DurableObject {
     return keys;
   }
 
-  async save({ endpoint, p256dh, auth, mask, lead }) {
+  async save({ endpoint, p256dh, auth, mask, lead, extra }) {
     const known = this.sql.exec("SELECT 1 FROM phones WHERE endpoint = ?", endpoint).toArray().length > 0;
     if (!known && this.sql.exec("SELECT COUNT(*) AS n FROM phones").one().n >= MAX_PER_SHARD) return false;
     this.sql.exec(
-      `INSERT INTO phones (endpoint, p256dh, auth, mask, lead) VALUES (?, ?, ?, ?, ?)
-       ON CONFLICT (endpoint) DO UPDATE SET p256dh = excluded.p256dh, auth = excluded.auth, mask = excluded.mask, lead = excluded.lead`,
-      endpoint, p256dh, auth, mask, lead
+      `INSERT INTO phones (endpoint, p256dh, auth, mask, lead, extra) VALUES (?, ?, ?, ?, ?, ?)
+       ON CONFLICT (endpoint) DO UPDATE SET p256dh = excluded.p256dh, auth = excluded.auth, mask = excluded.mask, lead = excluded.lead, extra = excluded.extra`,
+      endpoint, p256dh, auth, mask, lead, extra
     );
     if ((await this.ctx.storage.getAlarm()) === null) await this.scheduleNext(Date.now());
     return true;
@@ -191,10 +196,10 @@ export class PushShard extends DurableObject {
     if (Date.now() - job.at <= MAX_LATE) {
       // Skip straight over events nobody asked for
       while (event < job.events.length && !phones.length) {
-        const { prayer, lead } = job.events[event];
+        const { prayer, lead, extra = 0 } = job.events[event];
         phones = this.sql.exec(
-          "SELECT * FROM phones WHERE lead = ? AND id > ? AND mask & ? ORDER BY id LIMIT ?",
-          lead, afterId, 1 << PRAYERS.indexOf(prayer), BATCH
+          "SELECT * FROM phones WHERE lead = ? AND extra = ? AND id > ? AND mask & ? ORDER BY id LIMIT ?",
+          lead, extra, afterId, 1 << PRAYERS.indexOf(prayer), BATCH
         ).toArray();
         if (!phones.length) {
           event++;

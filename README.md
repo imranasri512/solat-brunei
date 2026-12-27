@@ -17,7 +17,9 @@ The website is designed to be easy to read at a glance, with a live clock, count
 - 🗓️ **Upcoming Islamic events** (dates beyond the Hijri data are marked as estimates)
 - 📱 **Mobile-first responsive design**
 - 🌙 **Includes Dhuha prayer time**
-- 📍 **Regional offsets** (Tutong +1 min, Belait +3 min)
+- 📍 **Times by daerah**: Tutong +1 and Belait +3 minutes are added everywhere, including notifications (`js/daerah.js`)
+- 🌗 **Light, dark or by prayer time** (`js/theme.js`)
+- 🌙 **Fasting days** from the KHEU Taqwim: sunat and forbidden
 - 🌄 **Langit hidup**: the sky, sun, moon phase and theme follow the real prayer times (colours in `js/sky.js`)
 - 🔔 **Notifications with the site closed**, sent by the Worker in `push/` (see `push/README.md`)
 - 🕗 **Always Brunei time** (GMT+8), whatever time zone the phone is on (`js/time.js`)

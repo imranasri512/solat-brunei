@@ -74,6 +74,17 @@ function skyPalette(minute, times) {
   return SKY_COLOURS[a].map((hex, n) => _mix(_rgb(hex), _rgb(SKY_COLOURS[b][n]), p));
 }
 
+// Dark mode in the daytime: the same sky, turned most of the way down to night
+function _dimmed(palette) {
+  const amount = [0.95, 0.9, 0.7, 0.7, 0.3, 0.95, 0.5, 0.3];
+  return palette.map((rgb, i) => _mix(rgb, _rgb(SKY_COLOURS.malam[i]), amount[i]));
+}
+
+// Light mode at night: a daytime sky with the moon in it. `night` is 0 to 1.
+function _brightened(palette, night) {
+  return palette.map((rgb, i) => _mix(rgb, _rgb(SKY_COLOURS.zohor[i]), 0.92 * night));
+}
+
 // White or dark text, whichever reads better on the part of the sky behind it
 function skyInk(top, low) {
   const white = [255, 255, 255];
@@ -130,17 +141,22 @@ function updateSky(times, now = bruneiNow()) {
   const syuruk = timeToMinutes(times.Syuruk);
   const maghrib = timeToMinutes(times.Maghrib);
 
-  const palette = skyPalette(minute, times);
+  // How far into the night it is, 0 to 1
+  const isyak = timeToMinutes(times.Isyak);
+  const subuh = timeToMinutes(times.Subuh);
+  const night = Math.min(Math.max(minute < 720
+    ? 1 - (minute - subuh) / (syuruk - 20 - subuh)
+    : (minute - maghrib - 10) / (isyak - maghrib - 10), 0), 1);
+
+  const choice = themeChoice();
+  let palette = skyPalette(minute, times);
+  if (choice === "night") palette = _dimmed(palette);
+  if (choice === "day") palette = _brightened(palette, night);
   palette.forEach((rgb, i) => hero.style.setProperty(SKY_VARS[i], _css(rgb)));
   root.style.setProperty("--sky-ink", skyInk(palette[0], palette[1]).join(" "));
 
   // Stars fade with the light
-  const isyak = timeToMinutes(times.Isyak);
-  const subuh = timeToMinutes(times.Subuh);
-  const night = minute < 720
-    ? 1 - (minute - subuh) / (syuruk - 20 - subuh)
-    : (minute - maghrib - 10) / (isyak - maghrib - 10);
-  hero.style.setProperty("--night", Math.min(Math.max(night, 0), 1).toFixed(2));
+  hero.style.setProperty("--night", (choice === "day" ? 0 : night).toFixed(2));
 
   // Sun from Syuruk to Maghrib, moon for the rest
   _placeInSky(document.getElementById("sun"), (minute - syuruk) / (maghrib - syuruk));
@@ -156,7 +172,7 @@ function updateSky(times, now = bruneiNow()) {
   // SOAS on most days, Jame' 'Asr on Jumaat
   hero.classList.toggle("jumaat", now.getDay() === 5);
 
-  root.dataset.theme = minute >= syuruk && minute < maghrib ? "day" : "night";
+  setAutoTheme(minute >= syuruk && minute < maghrib ? "day" : "night");
   _skyTop = _css(palette[0]);
   colourBrowserBar();
 }
@@ -173,3 +189,6 @@ function colourBrowserBar() {
 }
 
 window.addEventListener("pagechange", colourBrowserBar);
+window.addEventListener("themechange", () => {
+  if (typeof todayData !== "undefined" && todayData) updateSky(todayData);
+});

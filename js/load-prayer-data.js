@@ -8,9 +8,14 @@ const PRAYER_DATA_RANGE = { from: "2026-01", to: "2027-12" };
 
 const _monthCache = new Map();
 
+// Months offered in the jadual: this year from January, and everything after it.
+// In December the finished months go too, so the new year comes first.
 function listDataMonths() {
   const months = [];
-  let [y, m] = PRAYER_DATA_RANGE.from.split("-").map(Number);
+  const now = bruneiNow();
+  const first = `${now.getFullYear()}-${now.getMonth() === 11 ? "12" : "01"}`;
+  const start = first > PRAYER_DATA_RANGE.from && first <= PRAYER_DATA_RANGE.to ? first : PRAYER_DATA_RANGE.from;
+  let [y, m] = start.split("-").map(Number);
   const [endY, endM] = PRAYER_DATA_RANGE.to.split("-").map(Number);
 
   while (y < endY || (y === endY && m <= endM)) {
@@ -35,11 +40,11 @@ function loadMonthData(ym) {
   return promise;
 }
 
-// One day's prayer times by key ("2026-10-06"), or null if there is no data.
+// One day's prayer times in the chosen daerah, by key ("2026-10-06"), or null if there is no data.
 async function getPrayerDay(dateKey) {
   try {
     const month = await loadMonthData(dateKey.slice(0, 7));
-    return month[dateKey] || null;
+    return dayForDaerah(month[dateKey]) || null;
   } catch (err) {
     return null;
   }

@@ -14,17 +14,22 @@ const HIJRI_MONTHS = [
   "Rejab", "Syaaban", "Ramadan", "Syawal", "Zulkaedah", "Zulhijah"
 ];
 
+// fast: "sunat" or "haram", from the two fasting lists in the KHEU Taqwim.
+// days: how long it lasts. from: begins on this date and can be done any time in it.
 const ISLAMIC_EVENTS = [
   { month: 1,  day: 1,  name: "Awal Muharam",         note: "Tahun Baru Hijrah" },
-  { month: 1,  day: 10, name: "Hari Asyura",          note: "" },
+  { month: 1,  day: 9,  name: "Puasa Sunat Tasu’a",   note: "", fast: "sunat" },
+  { month: 1,  day: 10, name: "Puasa Sunat Asyura",   note: "", fast: "sunat" },
   { month: 3,  day: 12, name: "Maulidur Rasul",       note: "Keputeraan Nabi Muhammad ﷺ" },
   { month: 7,  day: 27, name: "Israk dan Mikraj",     note: "" },
   { month: 8,  day: 15, name: "Nisfu Syaaban",        note: "" },
   { month: 9,  day: 1,  name: "Awal Ramadan",         note: "Permulaan puasa" },
   { month: 9,  day: 17, name: "Nuzul Quran",          note: "" },
-  { month: 10, day: 1,  name: "Hari Raya Aidilfitri", note: "" },
-  { month: 12, day: 9,  name: "Hari Arafah",          note: "" },
-  { month: 12, day: 10, name: "Hari Raya Aidiladha",  note: "" }
+  { month: 10, day: 1,  name: "Hari Raya Aidilfitri", note: "", fast: "haram" },
+  { month: 10, day: 2,  name: "Puasa Sunat Enam",     note: "Berturut-turut (afdal), selang-seli atau berasingan", fast: "sunat", days: 28, from: true },
+  { month: 12, day: 9,  name: "Puasa Sunat Arafah",   note: "", fast: "sunat" },
+  { month: 12, day: 10, name: "Hari Raya Aidiladha",  note: "", fast: "haram" },
+  { month: 12, day: 11, name: "Hari Tasyriq",         note: "", fast: "haram", days: 3 }
 ];
 
 const _umalquraFormat = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn", {
@@ -68,21 +73,28 @@ function _findEvent(h) {
 }
 
 /*
-  Returns the next `limit` events on or after `fromKey` ("YYYY-MM-DD"):
-  [{ key, name, note, hijri, estimated }]
+  Returns the next `limit` events that end on or after `fromKey` ("YYYY-MM-DD"):
+  [{ key, endKey, name, note, fast, from, hijri, sighting, estimated }]
+  `fast` keeps only "sunat" or "haram" days.
   `data` defaults to the global hijriData.
 */
-function getUpcomingEvents(fromKey, limit = 6, data = (typeof hijriData !== "undefined" ? hijriData : {})) {
+function getUpcomingEvents(fromKey, limit = 6, fast = null, data = (typeof hijriData !== "undefined" ? hijriData : {})) {
   const events = [];
+  const add = (key, h, ev, estimated) => {
+    const endKey = _keyFromDate(_addDaysUTC(_dateFromKey(key), (ev.days || 1) - 1));
+    if (endKey < fromKey || (fast && ev.fast !== fast)) return;
+    const hijri = ev.days && !ev.from ? _formatHijri(h).replace(/^\d+/, `${h.day}–${h.day + ev.days - 1}`) : _formatHijri(h);
+    // Ramadan, Syawal and Zulhijah wait for the moon to be sighted
+    events.push({ key, endKey, name: ev.name, note: ev.note, fast: ev.fast, from: ev.from, hijri, sighting: [9, 10, 12].includes(h.month), estimated });
+  };
   const keys = Object.keys(data).sort();
   const lastKey = keys.length ? keys[keys.length - 1] : null;
 
   // 1) Exact dates from the Hijri data
   for (const key of keys) {
-    if (key < fromKey) continue;
     const h = _parseHijri(data[key]);
     const ev = h && _findEvent(h);
-    if (ev) events.push({ key, name: ev.name, note: ev.note, hijri: _formatHijri(h), estimated: false });
+    if (ev) add(key, h, ev, false);
   }
 
   // 2) Estimates after the data ends
@@ -106,7 +118,7 @@ function getUpcomingEvents(fromKey, limit = 6, data = (typeof hijriData !== "und
       const date = _addDaysUTC(start, i);
       const h = _umalquraParts(_addDaysUTC(date, shift));
       const ev = _findEvent(h);
-      if (ev) events.push({ key: _keyFromDate(date), name: ev.name, note: ev.note, hijri: _formatHijri(h), estimated: true });
+      if (ev) add(_keyFromDate(date), h, ev, true);
     }
   }
 
@@ -126,11 +138,34 @@ function _countdownText(days) {
   return `Dalam ~${months} bulan`;
 }
 
+let _eventFilter = "semua";
+let _eventsToday = null;
+
+function initEventFilters() {
+  const buttons = [...document.querySelectorAll("#eventFilters button")];
+  buttons.forEach(button => button.addEventListener("click", () => {
+    _eventFilter = button.dataset.filter;
+    buttons.forEach(b => b.setAttribute("aria-pressed", String(b === button)));
+    if (_eventsToday) renderEvents(_eventsToday);
+  }));
+}
+
+// "Rabu, 10 Mac 2027", "18 – 20 Mei 2027" or "Mulai Khamis, 11 Mac 2027"
+function _eventDateText(ev) {
+  const full = (key, weekday) => _dateFromKey(key).toLocaleDateString("ms-MY", { weekday, day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+  if (ev.from) return `Mulai ${full(ev.key, "long")}`;
+  if (ev.endKey === ev.key) return full(ev.key, "long");
+  const [a, z] = [ev.key, ev.endKey].map(_dateFromKey);
+  const first = a.getUTCMonth() === z.getUTCMonth() ? a.getUTCDate() : a.toLocaleDateString("ms-MY", { day: "numeric", month: "short", timeZone: "UTC" });
+  return `${first} – ${full(ev.endKey)}`;
+}
+
 function renderEvents(todayKey) {
   const list = document.getElementById("eventsList");
   if (!list) return;
 
-  const events = getUpcomingEvents(todayKey, 6);
+  _eventsToday = todayKey;
+  const events = getUpcomingEvents(todayKey, 9, _eventFilter === "semua" ? null : _eventFilter);
   list.innerHTML = "";
 
   if (!events.length) {
@@ -142,15 +177,15 @@ function renderEvents(todayKey) {
     const date = _dateFromKey(ev.key);
     const dayNum = date.getUTCDate();
     const monthShort = date.toLocaleDateString("ms-MY", { month: "short", timeZone: "UTC" });
-    const weekday = date.toLocaleDateString("ms-MY", { weekday: "long", timeZone: "UTC" });
-    const year = date.getUTCFullYear();
 
     const card = document.createElement("article");
     card.className = "event-card" + (i === 0 ? " next" : "");
 
-    const badge = ev.estimated
-      ? `<span class="badge est" title="Tarikh dianggarkan. Tertakluk kepada pengumuman rasmi.">Anggaran</span>`
-      : `<span class="badge">Mengikut jadual</span>`;
+    const badges = [
+      ev.fast === "sunat" && `<span class="badge sunat">Puasa sunat</span>`,
+      ev.fast === "haram" && `<span class="badge haram">Haram berpuasa</span>`,
+      ev.estimated ? `<span class="badge est">Anggaran</span>` : ev.sighting && `<span class="badge">Tertakluk anak bulan</span>`
+    ].filter(Boolean).join("");
 
     card.innerHTML = `
       <div class="event-date" aria-hidden="true">
@@ -159,11 +194,11 @@ function renderEvents(todayKey) {
       </div>
       <div class="event-body">
         <h3>${ev.name}</h3>
-        <p class="event-meta">${weekday}, ${dayNum} ${monthShort} ${year}</p>
+        <p class="event-meta">${_eventDateText(ev)}</p>
         <p class="event-meta">${ev.hijri}${ev.note ? " · " + ev.note : ""}</p>
         <div class="event-foot">
-          <span class="event-countdown">${_countdownText(_daysUntil(todayKey, ev.key))}</span>
-          ${badge}
+          <span class="event-countdown">${ev.from && ev.key < todayKey ? "Sehingga hujung Syawal" : _countdownText(_daysUntil(todayKey, ev.key))}</span>
+          ${badges}
         </div>
       </div>
     `;
