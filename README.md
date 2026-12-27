@@ -19,7 +19,7 @@ The website is designed to be easy to read at a glance, with a live clock, count
 - 📱 **Mobile-first responsive design**
 - 🌙 **Includes Dhuha prayer time**
 - 📍 **Regional offsets** (Tutong +1 min, Belait +3 min)
-- 🌄 **Elegant mosque backgrounds**
+- 🌄 **Langit hidup**: the sky, sun, moon phase and theme follow the real prayer times (colours in `js/sky.js`)
 - 🔒 Served securely via HTTPS (Cloudflare Pages)
 
 ---
@@ -44,17 +44,10 @@ Users are advised to follow **official government announcements** for religious 
 
 ---
 
-## 🖼️ Image Credits
+## 🖼️ Illustrations
 
-Background images used on this website are credited to their respective photographers:
-
-- **Masjid Sultan Omar Ali Saifuddien**  
-  Photo by *Sam Garza* (Flickr)
-
-- **Masjid Jame’ ‘Asr Hassanil Bolkiah**  
-  Photo by *Jorge Láscar* (Flickr)
-
-All images are used with attribution and respect to their original licenses.
+Masjid Omar ‘Ali Saifuddien and Jame’ ‘Asr Hassanil Bolkiah are original vector drawings in `index.html`.
+The site no longer uses photos.
 
 ---
 

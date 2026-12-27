@@ -72,12 +72,9 @@ function getNextPrayerDate(todayData, tomorrowData) {
 
 function formatCountdown(diffMinutes) {
   if (diffMinutes <= 0) return "sekarang";
-  if (diffMinutes >= 60) {
-    const hours = Math.floor(diffMinutes / 60);
-    const minutes = diffMinutes % 60;
-    return minutes > 0 ? `dalam ${hours} jam ${minutes} minit` : `dalam ${hours} jam`;
-  }
-  return `dalam ${diffMinutes} minit`;
+  const hours = Math.floor(diffMinutes / 60);
+  const minutes = diffMinutes % 60;
+  return [hours && `${hours} jam`, minutes && `${minutes} minit`, "lagi"].filter(Boolean).join(" ");
 }
 
 let lastNextName = null;
@@ -96,9 +93,8 @@ function updateHeroNextPrayer(todayData, tomorrowData) {
   const diffMinutes = Math.ceil(diffSeconds / 60);
 
   nameEl.innerText = next.name;
-  timeEl.innerText = next.isToday ? `pada jam ${next.time}` : `esok pada jam ${next.time}`;
+  timeEl.innerText = next.isToday ? next.time : `Esok ${next.time}`;
   cdEl.innerText = formatCountdown(diffMinutes);
-  nameEl.classList.toggle("urgent", diffMinutes > 0 && diffMinutes <= 10);
 
   const key = next.isToday ? next.name : "tomorrow";
   if (key !== lastNextName) {
@@ -327,7 +323,7 @@ function initMonthSelector() {
 }
 
 /* =========================
-   Next prayer in the phone header + day/night
+   Next prayer in the phone header
 ========================= */
 
 function updateHeaderPrayer(today, tomorrow) {
@@ -344,14 +340,6 @@ function updateHeaderPrayer(today, tomorrow) {
   cdEl.innerText = minutes >= 60
     ? `${Math.floor(minutes / 60)}j ${minutes % 60}m lagi`
     : `${minutes}m lagi`;
-}
-
-function applyDayNightMode(today) {
-  if (!today.Maghrib) return;
-
-  const now = new Date();
-  const nowMin = now.getHours() * 60 + now.getMinutes();
-  document.body.classList.toggle("night", nowMin >= timeToMinutes(today.Maghrib));
 }
 
 /* =========================
@@ -397,7 +385,7 @@ async function loadToday() {
 
   updateHeroNextPrayer(today, tomorrow);
   updateHeaderPrayer(today, tomorrow);
-  applyDayNightMode(today);
+  updateSky(today);
   return true;
 }
 
@@ -422,7 +410,7 @@ function startTimers() {
   setInterval(() => {
     if (!todayData) return;
     updateHeaderPrayer(todayData, tomorrowData);
-    applyDayNightMode(todayData);
+    updateSky(todayData);
   }, 30000);
 }
 

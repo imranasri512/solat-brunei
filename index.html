@@ -9,6 +9,7 @@
   <!-- Font -->
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 
+  <script src="js/theme.js"></script>
   <link rel="stylesheet" href="css/style.css" />
 
   <link rel="icon" type="image/png" href="/favicon.png">
@@ -21,7 +22,7 @@
 
 <header class="top-bar">
   <div class="top-bar-inner">
-    <a class="brand" href="#top" aria-label="Waktu Solat Brunei">🕌<span class="brand-name"> Waktu Solat</span><span class="brand-extra"> Brunei</span></a>
+    <a class="brand" href="#top" aria-label="Waktu Solat Brunei">Waktu Solat<span class="brand-extra"> Brunei</span></a>
 
     <!-- Phones only: next prayer, shown once the big countdown has scrolled away -->
     <div class="header-prayer" id="headerPrayer">
@@ -34,7 +35,7 @@
       <a href="#kiblat">Kiblat</a>
       <a href="#acara">Acara</a>
       <button type="button" class="bell-btn" id="notifBtn" aria-label="Tetapan notifikasi" aria-expanded="false" aria-controls="notifPanel">
-        <span aria-hidden="true">🔔</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10a6 6 0 0 1 12 0c0 5 2 6.5 2 6.5H4S6 15 6 10zM10 19.5a2.2 2.2 0 0 0 4 0" /></svg>
       </button>
     </nav>
   </div>
@@ -81,38 +82,150 @@
 </header>
 
 <section class="hero" id="top">
-  <div class="hero-bg bg-1"></div>
-  <div class="hero-bg bg-2"></div>
-  <div class="hero-overlay"></div>
-
-  <div class="hero-content">
-    <div class="date" id="dateText"></div>
-    <div class="hijri-date" id="hijriDate"></div>
-
-    <div class="hero-center">
-      <div class="clock-wrapper">
-        <div class="clock-label">Waktu Sekarang</div>
-        <div class="clock" id="clock">--:--:--</div>
+  <div class="hero-text">
+    <div class="hero-meta">
+      <div>
+        <div class="date" id="dateText"></div>
+        <div class="hijri-date" id="hijriDate"></div>
       </div>
-      <div class="next-prayer">
-        <div class="next-label">Waktu Solat Seterusnya</div>
-        <div class="next-name" id="nextPrayerName">—</div>
-
-        <div class="next-countdown" id="nextPrayerCountdown">
-          dalam —
-        </div>
-        <div class="next-time" id="nextPrayerTime">
-          -
-        </div>
-      </div>
+      <div class="clock" id="clock" aria-label="Waktu sekarang">--:--:--</div>
     </div>
 
-    <div class="location">Brunei Darussalam</div>
-    <div class="subtitle">Waktu Solat Rasmi · Berdasarkan Jadual KHEU</div>
+    <div class="hero-center">
+      <div class="next-label">Seterusnya</div>
+      <div class="next-name" id="nextPrayerName">—</div>
+      <div class="next-line">
+        <span id="nextPrayerTime"></span>
+        <span id="nextPrayerCountdown"></span>
+      </div>
+    </div>
+  </div>
 
-    <div class="prayer-row" id="todayPrayer"></div>
+  <!-- The sky is drawn here and coloured by js/sky.js -->
+  <div class="sky-stage" aria-hidden="true">
+    <svg class="stars" id="stars"></svg>
+    <div class="sky-path">
+      <div class="sun" id="sun"></div>
+      <svg class="moon" id="moon" viewBox="-32 -32 64 64"><circle r="30" /><path id="moonLit" /></svg>
+    </div>
+    <svg class="masjid" viewBox="0 0 400 200" preserveAspectRatio="xMidYMax meet"><g class="soas">
+        <path class="b" d="M313 200V76H325V200Z"/>
+        <path class="s" d="M319 200V76H325V200Z"/>
+        <path class="b" d="M309 96H329V92H309ZM309 78H329V74H309Z"/>
+        <path class="w" d="M314 74H324V62H314Z"/>
+        <path class="b" d="M311 62H327V59H311Z"/>
+        <path class="d" d="M312 59C309 52 314 48 319 46C324 48 329 52 326 59Z"/>
+        <path class="b" d="M317.5 47L319 34L320.5 47Z"/>
+        <path class="b" d="M292 200V122H299V200Z"/>
+        <path class="b" d="M290 122H301V119.5H290Z"/>
+        <path class="w" d="M293.5 119.5H297.5V113.5H293.5Z"/>
+        <path class="s" d="M289.5 113.5H301.5L299 111.5H292Z"/>
+        <path class="d" d="M292 111.5C291.5 107 294.5 106 295.5 102C296.5 106 299.5 107 299 111.5Z"/>
+        <path class="b" d="M204 134V120H298V134Z"/>
+        <path class="s" d="M204 122H298V120H204Z"/>
+        <path class="b" d="M216 120L222 108H278L284 120Z"/>
+        <path class="b" d="M224 108V92H276V108Z"/>
+        <path class="s" d="M221 94H279V91H221Z"/>
+        <path class="w" d="M228 106V99.6Q228 97.575 230.25 96Q232.5 97.575 232.5 99.6V106ZM236 106V99.6Q236 97.575 238.25 96Q240.5 97.575 240.5 99.6V106ZM244 106V99.6Q244 97.575 246.25 96Q248.5 97.575 248.5 99.6V106ZM252 106V99.6Q252 97.575 254.25 96Q256.5 97.575 256.5 99.6V106ZM260 106V99.6Q260 97.575 262.25 96Q264.5 97.575 264.5 99.6V106ZM268 106V99.6Q268 97.575 270.25 96Q272.5 97.575 272.5 99.6V106Z"/>
+        <path class="d" d="M225 91C213 80 220 56 250 51C280 56 287 80 275 91Z"/>
+        <path class="b" d="M243 53C244 48 246 46 246 42H254C254 46 256 48 257 53Z"/>
+        <path class="b" d="M246.5 42L250 20L253.5 42Z"/>
+        <path class="b" d="M194 200V134H336V200Z"/>
+        <path class="s" d="M194 137H336V134H194ZM194 151H336V149.5H194Z"/>
+        <path class="w" d="M236 141H318V146H236Z"/>
+        <path class="w" d="M236 180V164.8Q236 162.1 239 160Q242 162.1 242 164.8V180ZM246 180V164.8Q246 162.1 249 160Q252 162.1 252 164.8V180ZM256 180V164.8Q256 162.1 259 160Q262 162.1 262 164.8V180ZM266 180V164.8Q266 162.1 269 160Q272 162.1 272 164.8V180ZM276 180V164.8Q276 162.1 279 160Q282 162.1 282 164.8V180ZM286 180V164.8Q286 162.1 289 160Q292 162.1 292 164.8V180ZM296 180V164.8Q296 162.1 299 160Q302 162.1 302 164.8V180ZM306 180V164.8Q306 162.1 309 160Q312 162.1 312 164.8V180ZM316 180V164.8Q316 162.1 319 160Q322 162.1 322 164.8V180Z"/>
+        <path class="b" d="M188 200V120H196V200Z"/>
+        <path class="b" d="M186 120H198V117.5H186Z"/>
+        <path class="w" d="M189.5 117.5H194.5V111.5H189.5Z"/>
+        <path class="s" d="M185.5 111.5H198.5L196 109.5H188Z"/>
+        <path class="d" d="M188 109.5C187.5 105 191 104 192 100C193 104 196.5 105 196 109.5Z"/>
+        <path class="b" d="M214 200V116H222V200Z"/>
+        <path class="b" d="M212 116H224V113.5H212Z"/>
+        <path class="w" d="M215.5 113.5H220.5V107.5H215.5Z"/>
+        <path class="s" d="M211.5 107.5H224.5L222 105.5H214Z"/>
+        <path class="d" d="M214 105.5C213.5 101 217 100 218 96C219 100 222.5 101 222 105.5Z"/>
+        <path class="b" d="M330 200V124H338V200Z"/>
+        <path class="b" d="M328 124H340V121.5H328Z"/>
+        <path class="w" d="M331.5 121.5H336.5V115.5H331.5Z"/>
+        <path class="s" d="M327.5 115.5H340.5L338 113.5H330Z"/>
+        <path class="d" d="M330 113.5C329.5 109 333 108 334 104C335 108 338.5 109 338 113.5Z"/>
+        <path class="b" d="M308 200V156H398V200Z"/>
+        <path class="s" d="M306 158H400V155H306Z"/>
+        <path class="w" d="M314 181V170Q314 167.75 316.5 166Q319 167.75 319 170V181ZM322 181V170Q322 167.75 324.5 166Q327 167.75 327 170V181ZM330 181V170Q330 167.75 332.5 166Q335 167.75 335 170V181ZM338 181V170Q338 167.75 340.5 166Q343 167.75 343 170V181ZM346 181V170Q346 167.75 348.5 166Q351 167.75 351 170V181ZM354 181V170Q354 167.75 356.5 166Q359 167.75 359 170V181ZM362 181V170Q362 167.75 364.5 166Q367 167.75 367 170V181ZM370 181V170Q370 167.75 372.5 166Q375 167.75 375 170V181ZM378 181V170Q378 167.75 380.5 166Q383 167.75 383 170V181ZM386 181V170Q386 167.75 388.5 166Q391 167.75 391 170V181Z"/>
+        <path class="s" d="M308 188H398V186H308Z"/><g class="boat">
+        <path class="k" d="M3 160C10 162 14 170 24 176H160C180 174 192 156 212 134C212 166 196 200 172 200H26C14 192 8 176 3 160Z"/>
+        <path class="k" d="M24 160L32 140H56L64 160ZM126 160L134 140H158L166 160Z"/>
+        <path class="w" d="M29 160H59V176H29ZM131 160H161V176H131Z"/>
+        <path class="k" d="M29 160H31V176H29ZM43 160H45V176H43ZM57 160H59V176H57ZM131 160H133V176H131ZM145 160H147V176H145ZM159 160H161V176H159Z"/>
+        <path class="k" d="M72 146C80 143 84 138 86 132H106C108 138 112 143 120 146L118 150H74ZM80 132C86 129 89 125 90 120H102C103 125 106 129 112 132ZM94.5 120L96 104L97.5 120Z"/>
+        <path class="w" d="M80 150H112V166H80Z"/>
+        <path class="k" d="M80 150H82.5V166H80ZM90 150H92V166H90ZM100 150H102V166H100ZM109.5 150H112V166H109.5ZM78 166H114V176H78Z"/>
+        <path class="s" d="M24 180H168V178H24Z"/></g></g><g class="jame">
+        <path class="b" d="M96 200V62H111V200Z"/>
+        <path class="s" d="M103.5 200V62H111V200Z"/>
+        <path class="b" d="M93 90H114L113 84H94Z"/>
+        <path class="t" d="M93 86H114V88H93Z"/>
+        <path class="b" d="M92 120H115L114 114H93Z"/>
+        <path class="t" d="M92 116H115V118H92Z"/>
+        <path class="b" d="M91 150H116L115 144H92Z"/>
+        <path class="t" d="M91 146H116V148H91Z"/>
+        <path class="w" d="M102 82V68H105V82ZM102 110V94H105V110Z"/>
+        <path class="b" d="M94 62H113V58H94Z"/>
+        <path class="d" d="M96 58C93 50 100.5 45 103.5 43C106.5 45 114 50 111 58Z"/>
+        <path class="b" d="M289 200V62H304V200Z"/>
+        <path class="s" d="M296.5 200V62H304V200Z"/>
+        <path class="b" d="M286 90H307L306 84H287Z"/>
+        <path class="t" d="M286 86H307V88H286Z"/>
+        <path class="b" d="M285 120H308L307 114H286Z"/>
+        <path class="t" d="M285 116H308V118H285Z"/>
+        <path class="b" d="M284 150H309L308 144H285Z"/>
+        <path class="t" d="M284 146H309V148H284Z"/>
+        <path class="w" d="M295 82V68H298V82ZM295 110V94H298V110Z"/>
+        <path class="b" d="M287 62H306V58H287Z"/>
+        <path class="d" d="M289 58C286 50 293.5 45 296.5 43C299.5 45 307 50 304 58Z"/>
+        <path class="b" d="M139.2 141.36H160.8V138H139.2Z"/>
+        <path class="d" d="M139.44 138C135.6 130.56 142.56 125.4 150 123.84C157.44 125.4 164.4 130.56 160.56 138Z"/>
+        <path class="d" d="M149 124.2L150 118.8L151 124.2Z"/>
+        <path class="b" d="M239.2 141.36H260.8V138H239.2Z"/>
+        <path class="d" d="M239.44 138C235.6 130.56 242.56 125.4 250 123.84C257.44 125.4 264.4 130.56 260.56 138Z"/>
+        <path class="d" d="M249 124.2L250 118.8L251 124.2Z"/>
+        <path class="b" d="M169.4 121.52H230.6V112H169.4Z"/>
+        <path class="d" d="M170.08 112C159.2 90.92 178.92 76.3 200 71.88C221.08 76.3 240.8 90.92 229.92 112Z"/>
+        <path class="d" d="M199 72.9L200 57.6L201 72.9Z"/>
+        <path class="b" d="M160 142V120H240V142Z"/>
+        <path class="w" d="M166 136V128.2Q166 126.4 168 125Q170 126.4 170 128.2V136ZM174 136V128.2Q174 126.4 176 125Q178 126.4 178 128.2V136ZM182 136V128.2Q182 126.4 184 125Q186 126.4 186 128.2V136ZM190 136V128.2Q190 126.4 192 125Q194 126.4 194 128.2V136ZM198 136V128.2Q198 126.4 200 125Q202 126.4 202 128.2V136ZM206 136V128.2Q206 126.4 208 125Q210 126.4 210 128.2V136ZM214 136V128.2Q214 126.4 216 125Q218 126.4 218 128.2V136ZM222 136V128.2Q222 126.4 224 125Q226 126.4 226 128.2V136ZM230 136V128.2Q230 126.4 232 125Q234 126.4 234 128.2V136Z"/>
+        <path class="b" d="M126 200V142H274V200Z"/>
+        <path class="t" d="M124 146H276V142H124Z"/>
+        <path class="w" d="M135 200V165.2Q135 158.9 142 154Q149 158.9 149 165.2V200ZM156 200V165.2Q156 158.9 163 154Q170 158.9 170 165.2V200ZM178 200V165.2Q178 158.9 185 154Q192 158.9 192 165.2V200ZM198 200V165.2Q198 158.9 205 154Q212 158.9 212 165.2V200ZM220 200V165.2Q220 158.9 227 154Q234 158.9 234 165.2V200ZM242 200V165.2Q242 158.9 249 154Q256 158.9 256 165.2V200Z"/>
+        <path class="b" d="M27.7 153.96H40.3V152H27.7Z"/>
+        <path class="d" d="M27.84 152C25.6 147.66 29.66 144.65 34 143.74C38.34 144.65 42.4 147.66 40.16 152Z"/>
+        <path class="d" d="M33 143.95L34 140.8L35 143.95Z"/>
+        <path class="b" d="M79.7 153.96H92.3V152H79.7Z"/>
+        <path class="d" d="M79.84 152C77.6 147.66 81.66 144.65 86 143.74C90.34 144.65 94.4 147.66 92.16 152Z"/>
+        <path class="d" d="M85 143.95L86 140.8L87 143.95Z"/>
+        <path class="b" d="M46.5 152.2H73.5V148H46.5Z"/>
+        <path class="d" d="M46.8 148C42 138.7 50.7 132.25 60 130.3C69.3 132.25 78 138.7 73.2 148Z"/>
+        <path class="d" d="M59 130.75L60 124L61 130.75Z"/>
+        <path class="b" d="M10 200V156H110V200Z"/>
+        <path class="t" d="M8 159H112V155H8Z"/>
+        <path class="w" d="M16 200V173Q16 168.5 21 165Q26 168.5 26 173V200ZM31 200V173Q31 168.5 36 165Q41 168.5 41 173V200ZM46 200V173Q46 168.5 51 165Q56 168.5 56 173V200ZM61 200V173Q61 168.5 66 165Q71 168.5 71 173V200ZM76 200V173Q76 168.5 81 165Q86 168.5 86 173V200ZM91 200V173Q91 168.5 96 165Q101 168.5 101 173V200Z"/>
+        <path class="b" d="M307.7 153.96H320.3V152H307.7Z"/>
+        <path class="d" d="M307.84 152C305.6 147.66 309.66 144.65 314 143.74C318.34 144.65 322.4 147.66 320.16 152Z"/>
+        <path class="d" d="M313 143.95L314 140.8L315 143.95Z"/>
+        <path class="b" d="M359.7 153.96H372.3V152H359.7Z"/>
+        <path class="d" d="M359.84 152C357.6 147.66 361.66 144.65 366 143.74C370.34 144.65 374.4 147.66 372.16 152Z"/>
+        <path class="d" d="M365 143.95L366 140.8L367 143.95Z"/>
+        <path class="b" d="M326.5 152.2H353.5V148H326.5Z"/>
+        <path class="d" d="M326.8 148C322 138.7 330.7 132.25 340 130.3C349.3 132.25 358 138.7 353.2 148Z"/>
+        <path class="d" d="M339 130.75L340 124L341 130.75Z"/>
+        <path class="b" d="M290 200V156H390V200Z"/>
+        <path class="t" d="M288 159H392V155H288Z"/>
+        <path class="w" d="M296 200V173Q296 168.5 301 165Q306 168.5 306 173V200ZM311 200V173Q311 168.5 316 165Q321 168.5 321 173V200ZM326 200V173Q326 168.5 331 165Q336 168.5 336 173V200ZM341 200V173Q341 168.5 346 165Q351 168.5 351 173V200ZM356 200V173Q356 168.5 361 165Q366 168.5 366 173V200ZM371 200V173Q371 168.5 376 165Q381 168.5 381 173V200Z"/></g></svg>
+  </div>
 
-    <div class="subtitle">Tutong: + 1 minit | Belait: + 3 minit</div>
+  <div class="lagoon">
+    <div class="prayer-list" id="todayPrayer"></div>
+    <p class="hero-note">Jadual rasmi KHEU. Tutong +1 minit, Belait +3 minit.</p>
   </div>
 </section>
 
@@ -268,18 +381,6 @@
       Kementerian Hal Ehwal Ugama (KHEU), Brunei Darussalam.
     </p>
 
-    <p class="footer-credits">
-      Imej latar masjid:<br>
-      Masjid Sultan Omar Ali Saifuddien — Foto oleh
-      <a href="https://www.flickr.com/photos/samgarza/" target="_blank" rel="noopener">
-        Sam Garza
-      </a> (Flickr).<br>
-      Masjid Jame’ Asr Hassanal Bolkiah — Foto oleh
-      <a href="https://www.flickr.com/photos/jorgels/" target="_blank" rel="noopener">
-        Jorge Láscar
-      </a> (Flickr).
-    </p>
-
     <p class="footer-copyright">
       <a href="/about.html">Perihal</a><br>
       © 2026 Imran Asri. Hak cipta terpelihara.
@@ -296,8 +397,8 @@
 <script src="js/events.js"></script>
 <script src="js/kiblat.js"></script>
 <script src="js/notifications.js"></script>
+<script src="js/sky.js"></script>
 <script src="js/render.js"></script>
-<script src="js/background.js"></script>
 
 </body>
 </html>
