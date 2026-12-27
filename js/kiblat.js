@@ -106,7 +106,9 @@ function initKiblat() {
     if (latest === null) return;
 
     const turn = _turn(((shown % 360) + 360) % 360, bearing);
-    setAligned(Math.abs(turn) <= KIBLAT_TOLERANCE);
+    // Never say "facing the kiblat" on a reading the phone itself does not trust
+    section.classList.toggle("unsure", poorAccuracy);
+    setAligned(!poorAccuracy && Math.abs(turn) <= KIBLAT_TOLERANCE);
 
     if (poorAccuracy) setHint("Kompas belum tepat. Gerakkan telefon membentuk angka 8.");
     else if (aligned) setHint("Menghadap kiblat");
@@ -156,7 +158,7 @@ function initKiblat() {
     shown = 0;
     poorAccuracy = false;
     setAligned(false);
-    section.classList.remove("compass-on");
+    section.classList.remove("compass-on", "unsure");
     draw();
     button.textContent = "Guna kompas";
     setHint(message || defaultHint);

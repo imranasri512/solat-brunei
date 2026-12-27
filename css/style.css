@@ -2087,6 +2087,29 @@ html:not([data-page="utama"]) .install-bar {
   font-weight: 700;
 }
 
+/* Only while the compass is on. Android gives no accuracy reading, so everyone sees it. */
+.kiblat-tip {
+  display: none;
+  margin: 2px auto 14px;
+  text-wrap: balance;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.kiblat.compass-on .kiblat-tip {
+  display: block;
+}
+
+/* The warning above already says the same */
+.kiblat.unsure .kiblat-tip {
+  visibility: hidden;
+}
+
+.kiblat.unsure .dial-pointer {
+  opacity: 0.35;
+}
+
 .kiblat-note {
   margin: 16px 0 0;
   font-size: 13px;
