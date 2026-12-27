@@ -37,7 +37,7 @@ function loadMonthData(ym) {
 
 // Current month (kept for compatibility with older code).
 async function loadPrayerData() {
-  const now = new Date();
+  const now = bruneiNow();
   const month = String(now.getMonth() + 1).padStart(2, "0");
   return loadMonthData(`${now.getFullYear()}-${month}`);
 }

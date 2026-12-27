@@ -20,6 +20,7 @@ The website is designed to be easy to read at a glance, with a live clock, count
 - 🌙 **Includes Dhuha prayer time**
 - 📍 **Regional offsets** (Tutong +1 min, Belait +3 min)
 - 🌄 **Langit hidup**: the sky, sun, moon phase and theme follow the real prayer times (colours in `js/sky.js`)
+- 🕗 **Always Brunei time** (GMT+8), whatever time zone the phone is on (`js/time.js`)
 - 📑 **Four pages**: Utama, Jadual, Kiblat and Acara, all in `index.html` and switched by `js/page.js`
 - 📲 **Add to home screen**: phone visitors get a small, dismissible prompt (`js/install.js`)
 - 🔒 Served securely via HTTPS (Cloudflare Pages)

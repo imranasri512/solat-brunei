@@ -118,7 +118,7 @@ function _drawStars() {
   }
 }
 
-function updateSky(times, now = new Date()) {
+function updateSky(times, now = bruneiNow()) {
   const hero = document.querySelector(".hero");
   if (!hero || !times || !times.Maghrib) return;
   _drawStars();

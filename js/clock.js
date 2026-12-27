@@ -1,5 +1,5 @@
 function updateClock() {
-  const now = new Date();
+  const now = bruneiNow();
 
   const clockEl = document.getElementById("clock");
   const dateEl = document.getElementById("dateText");
@@ -24,4 +24,9 @@ function updateClock() {
 }
 
 updateClock();
+
+// Someone whose phone is on another time zone sees why the two clocks differ
+const clockZone = document.getElementById("clockZone");
+if (clockZone) clockZone.hidden = phoneIsOnBruneiTime();
+
 setInterval(updateClock, 1000);

@@ -491,6 +491,15 @@ html[data-move] :is(.hero, .hadith-section) {
   font-variant-numeric: tabular-nums;
 }
 
+.clock-box {
+  text-align: right;
+}
+
+.clock-zone {
+  font-size: 13px;
+  opacity: 0.85;
+}
+
 .hero-center {
   margin-top: 26px;
 }

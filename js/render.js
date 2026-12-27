@@ -6,7 +6,7 @@ const PRAYER_ORDER = ["Imsak", "Subuh", "Syuruk", "Dhuha", "Zohor", "Asar", "Mag
 const SECONDARY_TIMES = ["Imsak", "Syuruk", "Dhuha"];
 
 // Data files are keyed by zero-padded dates ("2026-01-01"). Keep this format exact.
-function formatLocalDateKey(date = new Date()) {
+function formatLocalDateKey(date = bruneiNow()) {
   const y = date.getFullYear();
   const m = String(date.getMonth() + 1).padStart(2, "0");
   const d = String(date.getDate()).padStart(2, "0");
@@ -27,7 +27,7 @@ function renderDates(todayKey) {
   const hijriEl = document.getElementById("hijriDate");
 
   if (dateEl) {
-    dateEl.innerText = new Date().toLocaleDateString("ms-MY", {
+    dateEl.innerText = bruneiNow().toLocaleDateString("ms-MY", {
       weekday: "long",
       day: "numeric",
       month: "long",
@@ -49,7 +49,7 @@ function renderDates(todayKey) {
 
 // Returns { name, time, date, isToday } for the next listed time.
 function getNextPrayerDate(todayData, tomorrowData) {
-  const now = new Date();
+  const now = bruneiNow();
 
   for (const name of PRAYER_ORDER) {
     const t = todayData[name];
@@ -89,7 +89,7 @@ function updateHeroNextPrayer(todayData, tomorrowData) {
   if (!nameEl || !timeEl || !cdEl) return;
 
   const next = getNextPrayerDate(todayData, tomorrowData);
-  const diffSeconds = Math.floor((next.date - new Date()) / 1000);
+  const diffSeconds = Math.floor((next.date - bruneiNow()) / 1000);
   const diffMinutes = Math.ceil(diffSeconds / 60);
 
   nameEl.innerText = next.name;
@@ -126,7 +126,7 @@ function renderToday(today) {
 
 // Mark boxes as past / next
 function markPrayerStates(today, nextName) {
-  const nowMin = new Date().getHours() * 60 + new Date().getMinutes();
+  const nowMin = bruneiNow().getHours() * 60 + bruneiNow().getMinutes();
 
   document.querySelectorAll(".prayer-box[data-prayer]").forEach(box => {
     const name = box.dataset.prayer;
@@ -333,7 +333,7 @@ function updateHeaderPrayer(today, tomorrow) {
   if (!nameEl || !timeEl || !cdEl) return;
 
   const next = getNextPrayerDate(today, tomorrow);
-  const minutes = Math.ceil((next.date - new Date()) / 60000);
+  const minutes = Math.ceil((next.date - bruneiNow()) / 60000);
 
   nameEl.innerText = next.name;
   timeEl.innerText = next.isToday ? next.time : `Esok ${next.time}`;
@@ -362,7 +362,7 @@ function showDataUnavailable() {
 
 // Load today's (and tomorrow's) data and paint the hero. Safe to call again at midnight.
 async function loadToday() {
-  const now = new Date();
+  const now = bruneiNow();
   const todayKey = formatLocalDateKey(now);
   const [today, tomorrow] = await Promise.all([
     getPrayerDay(todayKey),
@@ -397,7 +397,7 @@ function startTimers() {
     // New day: reload today's data and refresh the monthly highlight
     if (formatLocalDateKey() !== currentTodayKey) {
       loadToday().then(ok => {
-        if (ok && selectedMonth === currentMonthKey()) {
+        if (ok) {
           document.querySelectorAll("tr.today").forEach(r => r.classList.remove("today"));
           highlightTodayRow();
         }

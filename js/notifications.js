@@ -117,7 +117,7 @@ function _prayerDateTime(dateKey, time) {
 async function checkNotifications() {
   if (!notifSettings.enabled || notificationPermission() !== "granted") return;
 
-  const now = new Date();
+  const now = bruneiNow();
   const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
   const dayKeys = [formatLocalDateKey(now), formatLocalDateKey(tomorrow)];
 
