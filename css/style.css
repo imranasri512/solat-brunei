@@ -111,6 +111,41 @@ body {
   }
 }
 
+/* Changing page: slide in from the side of the tapped tab */
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--from, 0));
+  }
+}
+
+@keyframes page-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+html[data-move="right"] {
+  --from: 36px;
+}
+
+html[data-move="left"] {
+  --from: -36px;
+}
+
+html[data-move] body {
+  overflow-x: clip;
+}
+
+html[data-move] :is(.monthly, .kiblat, .events) > .section-inner,
+html[data-move] .hero-text {
+  animation: page-in 0.32s cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+html[data-move] :is(.hero, .hadith-section) {
+  animation: page-fade 0.32s ease-out;
+}
+
 .monthly h2:focus,
 .kiblat h2:focus,
 .events h2:focus {
@@ -1161,7 +1196,34 @@ body {
     box-shadow: 0 8px 28px rgb(0 0 0 / 0.22);
   }
 
+  /* The highlight slides from tab to tab */
+  .dock::before {
+    content: "";
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 4px;
+    width: calc((100% - 8px) / 4);
+    border-radius: 28px;
+    background: var(--accent-soft);
+    transform: translateX(calc(var(--tab, 0) * 100%));
+    transition: transform 0.38s cubic-bezier(0.3, 1.25, 0.45, 1);
+  }
+
+  html[data-page="jadual"] .dock {
+    --tab: 1;
+  }
+
+  html[data-page="kiblat"] .dock {
+    --tab: 2;
+  }
+
+  html[data-page="acara"] .dock {
+    --tab: 3;
+  }
+
   .dock a {
+    position: relative;
     flex: 1 1 0;
     display: flex;
     flex-direction: column;
@@ -1187,7 +1249,6 @@ body {
   }
 
   .dock a[aria-current] {
-    background: var(--accent-soft);
     color: var(--accent);
   }
 
@@ -1195,8 +1256,146 @@ body {
     fill: rgb(var(--accent-rgb) / 0.22);
   }
 
-  .dock a:active {
-    background: rgb(var(--ink) / 0.18);
+  .dock a svg {
+    transition: transform 0.2s ease;
+  }
+
+  .dock a:active svg {
+    transform: scale(0.88);
+  }
+}
+
+/* =========================
+   Tambah ke skrin utama (js/install.js)
+========================= */
+
+.install-bar {
+  position: fixed;
+  z-index: 8;
+  left: 16px;
+  right: 16px;
+  bottom: 92px;
+  bottom: calc(max(14px, env(safe-area-inset-bottom) - 8px) + 78px); /* sits on top of the dock */
+  max-width: 400px;
+  margin: 0 auto;
+  padding: 10px 6px 10px 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid rgb(var(--ink) / 0.14);
+  border-radius: 20px;
+  background: var(--raised);
+  color: var(--text);
+  box-shadow: 0 8px 28px rgb(0 0 0 / 0.22);
+  animation: rise 0.4s cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+html:not([data-page="utama"]) .install-bar {
+  display: none;
+}
+
+.install-bar img {
+  flex: none;
+  border-radius: 10px;
+}
+
+.install-bar p {
+  flex: 1;
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+.install-bar strong {
+  display: block;
+  font-size: 14px;
+  color: var(--text);
+}
+
+.install-close {
+  flex: none;
+  width: 36px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.install-bar svg,
+.install-sheet svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: -4px;
+}
+
+.install-sheet {
+  position: fixed;
+  inset: auto 0 0;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 26px 24px calc(20px + env(safe-area-inset-bottom));
+  border: 0;
+  border-radius: 28px 28px 0 0;
+  background: var(--raised);
+  color: var(--text);
+}
+
+.install-sheet[open] {
+  animation: rise 0.36s cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+.install-sheet::backdrop {
+  background: rgb(0 0 0 / 0.5);
+}
+
+.install-sheet h2 {
+  margin: 0 0 18px;
+  font-size: 22px;
+  letter-spacing: -0.01em;
+}
+
+.install-sheet ol {
+  margin: 0 0 22px;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.install-sheet li {
+  counter-increment: step;
+  display: flex;
+  gap: 14px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  line-height: 1.45;
+}
+
+.install-sheet li::before {
+  content: counter(step);
+  flex: none;
+  width: 14px;
+  color: var(--accent);
+  font-weight: 800;
+}
+
+.install-sheet .btn {
+  width: 100%;
+  padding: 13px;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
   }
 }
 
@@ -1597,6 +1796,7 @@ body {
   .kiblat,
   .events,
   .dock,
+  .install-bar,
   .site-footer,
   .month-controls {
     display: none !important;

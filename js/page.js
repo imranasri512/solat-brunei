@@ -20,8 +20,15 @@
     return id !== "utama" && id in TITLES ? id : "utama";
   };
 
-  function show(page, y) {
-    scrolled[root.dataset.page] = window.scrollY;
+  // The new page slides in from the side its tab is on. Back and forward skip
+  // the animation, because the phone's own swipe already has one.
+  function show(page, y, animate) {
+    const order = Object.keys(TITLES);
+    const from = root.dataset.page;
+    if (animate) root.dataset.move = order.indexOf(page) > order.indexOf(from) ? "right" : "left";
+    else delete root.dataset.move;
+
+    scrolled[from] = window.scrollY;
     root.dataset.page = page;
     markLinks();
     window.scrollTo({ top: y, behavior: "instant" });
@@ -53,7 +60,7 @@
         return;
       }
       history.pushState(null, "", link.hash);
-      show(page, 0);
+      show(page, 0, true);
 
       // Screen readers continue from the new page's heading
       const heading = document.querySelector(`#${page} h2`);
@@ -67,6 +74,6 @@
   // Back, forward, or an address typed by hand
   window.addEventListener("popstate", () => {
     const page = pageOf(location.hash);
-    if (page !== root.dataset.page) show(page, scrolled[page] || 0);
+    if (page !== root.dataset.page) show(page, scrolled[page] || 0, false);
   });
 })();

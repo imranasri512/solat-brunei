@@ -13,8 +13,8 @@
   <script src="js/page.js"></script>
   <link rel="stylesheet" href="css/style.css" />
 
-  <link rel="icon" type="image/png" href="/favicon.png">
-  <link rel="apple-touch-icon" href="/favicon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
   <link rel="manifest" href="/manifest.webmanifest">
   <meta name="theme-color" content="#111111">
 
@@ -425,6 +425,22 @@
   </a>
 </nav>
 
+<!-- Phones only, js/install.js -->
+<div class="install-bar" id="installBar" role="region" aria-label="Tambah ke skrin utama" hidden>
+  <img src="/icons/icon-192.png" alt="" width="40" height="40">
+  <p><strong>Simpan di telefon</strong> Buka dengan satu tekan.</p>
+  <button type="button" class="btn" id="installBtn">Tambah</button>
+  <button type="button" class="install-close" id="installClose" aria-label="Tutup">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" /></svg>
+  </button>
+</div>
+
+<dialog class="install-sheet" id="installSheet" aria-labelledby="installTitle">
+  <h2 id="installTitle">Tambah ke skrin utama</h2>
+  <ol id="installSteps"></ol>
+  <button type="button" class="btn" id="installDone">Faham</button>
+</dialog>
+
 <footer class="site-footer">
   <div class="footer-content">
 
@@ -437,6 +453,8 @@
       Waktu solat adalah berdasarkan jadual rasmi
       Kementerian Hal Ehwal Ugama (KHEU), Brunei Darussalam.
     </p>
+
+    <p><button type="button" class="btn btn-ghost" id="installFooterBtn" hidden>Tambah ke skrin utama</button></p>
 
     <p class="footer-copyright">
       <a href="/about.html">Perihal</a><br>
@@ -456,6 +474,7 @@
 <script src="js/notifications.js"></script>
 <script src="js/sky.js"></script>
 <script src="js/render.js"></script>
+<script src="js/install.js"></script>
 
 </body>
 </html>

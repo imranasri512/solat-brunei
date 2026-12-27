@@ -78,8 +78,8 @@ async function showPrayerNotification(title, body, tag) {
   const options = {
     body,
     tag,
-    icon: "/favicon.png",
-    badge: "/favicon.png",
+    icon: "/icons/icon-192.png",
+    badge: "/icons/icon-192.png",
     lang: "ms"
   };
 
