@@ -2022,6 +2022,110 @@ html:not([data-page="utama"]) .install-bar {
 }
 
 /* =========================
+   Plain reading pages (privasi.html)
+========================= */
+
+.doc-page {
+  line-height: 1.65;
+}
+
+.doc-inner {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.doc-head {
+  padding: calc(14px + env(safe-area-inset-top)) 0 30px;
+  background: linear-gradient(#0e69c0, #0b569c);
+  color: #fff;
+}
+
+[data-theme="night"] .doc-head {
+  background: linear-gradient(#141c4a, var(--bg));
+}
+
+.doc-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-left: -6px;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.doc-back svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.doc-head a {
+  color: inherit;
+}
+
+.doc-head h1 {
+  margin: 22px 0 8px;
+  font-size: clamp(30px, 8vw, 42px);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.doc-head p {
+  margin: 0 0 8px;
+  max-width: 46ch;
+}
+
+.doc-page main {
+  padding-bottom: calc(56px + env(safe-area-inset-bottom));
+}
+
+.doc-page h2 {
+  margin: 34px 0 6px;
+  font-size: 20px;
+  line-height: 1.3;
+}
+
+.doc-page main :is(p, ul) {
+  margin: 0 0 12px;
+}
+
+.doc-page ul {
+  padding-left: 1.2em;
+}
+
+.doc-page li {
+  margin: 4px 0;
+}
+
+.doc-page li::marker {
+  color: var(--accent);
+}
+
+.doc-page main a {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.doc-page article + article {
+  margin-top: 48px;
+  padding-top: 36px;
+  border-top: 1px solid var(--line);
+}
+
+.doc-page article h1 {
+  margin: 0 0 6px;
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+/* =========================
    Print: monthly jadual only
 ========================= */
 

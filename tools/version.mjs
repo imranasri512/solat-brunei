@@ -17,7 +17,7 @@ const root = new URL("../", import.meta.url);
 const check = process.argv.includes("--check");
 let outdated = 0;
 
-for (const page of ["index.html", "about.html"]) {
+for (const page of ["index.html", "about.html", "privasi.html"]) {
   const file = new URL(page, root);
   const before = readFileSync(file, "utf8");
   const after = before.replace(/(src|href)="((?:css|js)\/[^"?]+)(?:\?v=[^"]*)?"/g, (_, attribute, path) => {
