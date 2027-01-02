@@ -12,6 +12,7 @@
 (function () {
   const TITLES = { utama: "", jadual: "Jadual", kiblat: "Hala Kiblat", acara: "Acara Islam" };
   const SITE = "Waktu Solat Brunei";
+  const HOME = document.title; // as written in index.html, which search engines read
   const root = document.documentElement;
   const scrolled = {}; // where each page was left, for the back button
 
@@ -37,7 +38,7 @@
 
   function markLinks() {
     const page = root.dataset.page;
-    document.title = TITLES[page] ? `${TITLES[page]} | ${SITE}` : SITE;
+    document.title = TITLES[page] ? `${TITLES[page]} | ${SITE}` : HOME;
     document.querySelectorAll(".dock a, .top-nav a").forEach(link => {
       if (pageOf(link.hash) === page) link.setAttribute("aria-current", "page");
       else link.removeAttribute("aria-current");
